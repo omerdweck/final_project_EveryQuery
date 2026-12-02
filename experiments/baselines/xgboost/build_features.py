@@ -10,6 +10,9 @@ are already binned into the codes by the MEDS preprocessing (fitted on train). T
 (``TIMELINE//DELTA//*``) are dropped; age at the prediction time and the number of events per window are
 added as dense features.
 
+``--max-events 256`` restricts the history to what EveryQuery sees: the last 256 timed events before the
+prediction time (time tokens excluded, as with ``strip_delta_tokens``); static codes and age are kept.
+
 Output: long format ``(ctx, feature, value)`` plus ``_contexts.parquet`` mapping ``ctx`` to the key.
 The feature vocabulary (which features become columns) is fitted on the train split in ``train_eval.py``.
 """
@@ -28,7 +31,7 @@ DROP_PREFIXES = ("TIMELINE//DELTA",)
 
 
 def shard_features(args) -> pl.DataFrame:
-    fp, ctx = args
+    fp, ctx, max_events = args
     ev = (
         pl.read_parquet(fp, columns=["subject_id", "time", "code"])
         .filter(pl.col("subject_id").is_in(ctx["subject_id"].unique().implode()))
@@ -40,6 +43,12 @@ def shard_features(args) -> pl.DataFrame:
     j = ev.join(ctx, on="subject_id", how="inner").filter(
         pl.col("time").is_null() | (pl.col("time") < pl.col("prediction_time"))
     )
+    if max_events:  # only the last max_events timed events before the prediction time (EveryQuery's input)
+        j = pl.concat([
+            j.filter(pl.col("time").is_null()),
+            j.filter(pl.col("time").is_not_null()).sort(["ctx", "time"], descending=[False, True])
+             .filter(pl.int_range(pl.len()).over("ctx") < max_events),
+        ])
     hrs = ((pl.col("prediction_time") - pl.col("time")).dt.total_seconds() / 3600.0)
     parts = []
     for name, h in WINDOWS:
@@ -61,13 +70,15 @@ def main() -> None:
     ap.add_argument("--contexts", type=Path, required=True, help="parquet with subject_id, prediction_time")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--max-events", type=int, default=0,
+                    help="keep only the last N timed events before the prediction time (0 = all history)")
     a = ap.parse_args()
     ctx = (pl.read_parquet(a.contexts, columns=["subject_id", "prediction_time"]).unique()
            .sort("subject_id", "prediction_time").with_row_index("ctx").with_columns(pl.col("ctx").cast(pl.Int64)))
     shards = sorted(a.events_dir.glob("*.parquet"))
     # spawn: forking after polars initialised its thread pool deadlocks the children
     with ProcessPoolExecutor(max_workers=a.workers, mp_context=multiprocessing.get_context("spawn")) as ex:
-        feats = pl.concat(list(ex.map(shard_features, [(fp, ctx) for fp in shards])), how="vertical")
+        feats = pl.concat(list(ex.map(shard_features, [(fp, ctx, a.max_events) for fp in shards])), how="vertical")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     feats.write_parquet(a.out)
     ctx.write_parquet(a.out.with_name(a.out.stem + "_contexts.parquet"))

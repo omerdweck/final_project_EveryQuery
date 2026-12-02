@@ -1,0 +1,11 @@
+id: 00_baseline_seed2
+kind: sampling
+title: "Arm 0 (reference sampler), seed 2 of 3 (training seed 140800)"
+description: |
+  Identical to 00_baseline (same 5M reference labels, 6 layers, paper Table 3 hyper-parameters); only the
+  training seed differs (140800 instead of 140799). Measures seed-to-seed noise of Arm 0 (review 7.2 / 7.6).
+mimic_version: "3.1"
+exp_name: baseline_paper_seed2
+run_dir: latest
+labels_dir: data/v3.1/multitask_tasks
+baseline: 00_baseline

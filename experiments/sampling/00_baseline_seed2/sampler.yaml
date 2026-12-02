@@ -1,0 +1,5 @@
+# Reference sampler (no strategies); labels are the existing data/v3.1/multitask_tasks.
+num_training_examples: 5000000
+seed: 1
+strategies: []
+plugins: []

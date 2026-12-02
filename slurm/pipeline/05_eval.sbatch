@@ -30,7 +30,8 @@ EVAL=/home/omerdw/final_project/eval
 TASKS=${3:-$EVAL/mimic_table7_tasks.yaml}
 SUFFIX=$([ "$COHORT" = all ] && echo "" || echo "_$COHORT")
 OUT=$RUN/eval_table7$SUFFIX
-GRID=$EVAL_SEQ_TASKS_DIR/table7_icu24h$SUFFIX
+# Per-run grid (inside the run dir): concurrent evaluations must not overwrite one shared grid.
+GRID=$OUT/grid_table7_icu24h
 mkdir -p "$OUT"
 [ -s "$RUN/best_model.ckpt" ] || [ -d "$RUN/checkpoints" ] || die "no checkpoints in $RUN"
 
