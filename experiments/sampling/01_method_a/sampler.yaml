@@ -14,5 +14,6 @@ strategies:
     n_strata: 10
     max_per_subject: 10        # per-code cap: anchored contexts <= max_per_subject x eligible subjects
     max_inside_rounds: 5       # subject redraws so that inside anchors really fall inside their window
+    bracket_position: false    # run 01 as trained; next configurations: true (see README)
     exclude_prefixes: [TIMELINE, MEDS_BIRTH]
 plugins: []

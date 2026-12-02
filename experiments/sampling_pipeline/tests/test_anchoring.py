@@ -224,3 +224,25 @@ def test_band_max_prevalence_overrides_subject_cap(tmp_path):
     *_, (ctx, anchors, groups, summary) = _setup(tmp_path, n_ctx=500, rate=0.2, band_max_prevalence=0.4)
     assert summary["band_max_subjects_effective"] == pytest.approx(0.4 * summary["n_eligible_subjects"])
     assert (groups["n_subjects"] < 0.4 * summary["n_eligible_subjects"]).all()
+
+
+def test_bracket_position_makes_position_unbiased(tmp_path):
+    *_, (ctx, anchors, groups, summary) = _setup(tmp_path, n_ctx=6000, rate=0.5, bracket_position=True)
+    ok = anchors.filter(pl.col("status") == "ok", pl.col("anchor_slot") >= 0, ~pl.col("anchor_outside_intended"),
+                        pl.col("bracketed"))
+    assert ok.height > 500 and ok["anchor_inside"].all()
+    strict = anchors.filter(pl.col("status") == "ok", pl.col("anchor_slot") >= 0, ~pl.col("anchor_outside_intended"),
+                            pl.col("inside_round") < 10)
+    assert strict["anchor_inside"].all()  # bracketed and non-bracketed strict rounds are always inside
+    assert abs((ok["anchor_position"] - ok["anchor_U"]).mean()) < 0.02  # E[position] = U per row
+    dec = np.histogram(ok["anchor_position"].to_numpy(), bins=5, range=(0, 1))[0]
+    assert dec.min() > 0.7 * dec.mean()  # roughly uniform
+    assert "pred_times_per_subject" in summary and "mean_abs_position_minus_U" in summary
+
+
+def test_place_inside_bracket_rejects_one_sided_occurrences():
+    pts = np.array([0, 10, 20, 30, 40, 90])
+    # t=95, window (pt, pt+20], target 95-15=80: neighbours 40 (out of range) and 90 (in) -> one-sided
+    assert place_inside(np.array([95]), pts, 0, 20, 15, 0.0, 0.5, bracket=False) is not None
+    assert place_inside(np.array([95]), pts, 0, 20, 15, 0.0, 0.5, bracket=True) is None
+    assert place_inside(np.array([35]), pts, 0, 20, 12, 0.0, 0.5, bracket=True) is not None  # 20 | 23 | 30

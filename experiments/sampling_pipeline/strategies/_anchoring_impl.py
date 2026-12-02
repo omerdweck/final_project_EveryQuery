@@ -20,10 +20,13 @@ subject's eligible times (Stage 2).  This module replaces a fraction ``rate`` of
 4. the prediction time is always a real eligible Stage 0 prediction time (index
    ``>= min_prediction_times_per_subject``, truncated at death) strictly before ``t_c``, so ``t_c``
    never enters the history.  For an *inside* row the occurrence is drawn among those that have an
-   eligible prediction time placing ``t_c`` inside the anchor window, and the prediction time is the
-   eligible one nearest to ``t_c - L`` within that range (so the realized position stays close to
-   ``U`` and the event is inside the window by construction).  A subject with no such occurrence is
-   redrawn (window and ``U`` are kept), up to ``max_inside_rounds`` times;
+   eligible prediction time placing ``t_c`` inside the anchor window, and the prediction time is one
+   of the two eligible times around ``t_c - L`` in that range (stochastic rounding, see
+   :func:`place_inside`), so the event is inside the window by construction.  A subject with no such
+   occurrence is redrawn (window and ``U`` are kept), up to ``max_inside_rounds`` times.  With
+   ``bracket_position`` the occurrence must also have eligible prediction times on both sides of
+   ``t_c - L`` within the window, which makes ``E[position] = U`` exactly; without it, sparse
+   timelines (the only in-window prediction time just before ``t_c``) push events to the window start;
 5. safeguard 3 of the review: a share ``p_outside`` of the rows that have a finite anchor window
    place the event deliberately *after* the window end, ``L = s0 + d + V d`` with ``V ~ U(0, 1)``
    (prediction time: the latest eligible one ``<= t_c - L``, so the event stays outside), so being
@@ -73,6 +76,10 @@ class AnchorConfig:
     band_max_prevalence: float | None = None  # if set: band = n_subjects < this x eligible subjects
     p_outside: float = 0.0  # share of finite-window anchors placed after the window end
     max_inside_rounds: int = 5  # subject redraws for inside rows before the event may fall outside
+    # True: an occurrence is eligible only if eligible prediction times bracket the target t_c - L inside
+    # the window, so stochastic rounding makes E[position] = U per row (uniform position, review safeguard
+    # 2). False (run 01): any in-window prediction time; sparse timelines then skew the event to the start.
+    bracket_position: bool = False
     num_target_codes: int = 1000
     target_seed: int = 0
     n_strata: int = 10
@@ -299,7 +306,7 @@ def anchor_shard(args: tuple) -> pl.DataFrame:
     ``t_c - L >= T0`` (``T0`` = first valid prediction time; the subject was drawn so that at least one
     exists), and the prediction time is the latest valid one ``<= t_c - L``.
     """
-    shard, events_fp, pt_map_fp, min_pt_index, rows, seed = args
+    shard, events_fp, pt_map_fp, min_pt_index, rows, seed, bracket = args
     rng = np.random.default_rng(seed)
     codes = rows["anchor_code"].unique().to_list()
     pairs = rows.select(pl.col("anchor_code").alias("code"), SID).unique()
@@ -338,7 +345,7 @@ def anchor_shard(args: tuple) -> pl.DataFrame:
         tt, t0i = times[(code, sid)]
         pts, idx = pt_by_sid[sid]
         if strict[r]:
-            p = place_inside(tt, pts, int(s0_us[r]), int(d_us[r]), int(L[r]), float(u[r]), float(v[r]))
+            p = place_inside(tt, pts, int(s0_us[r]), int(d_us[r]), int(L[r]), float(u[r]), float(v[r]), bracket)
             if p is None:  # no occurrence of this subject can sit inside the window: redraw the subject
                 status[r] = "retry"
                 continue
@@ -374,7 +381,8 @@ def anchor_shard(args: tuple) -> pl.DataFrame:
     ).drop("_ok", "_fin")
 
 
-def place_inside(tt: np.ndarray, pts: np.ndarray, s0: int, d: int, L: int, u: float, v: float = 0.5):
+def place_inside(tt: np.ndarray, pts: np.ndarray, s0: int, d: int, L: int, u: float, v: float = 0.5,
+                 bracket: bool = False):
     """Inside placement for one (code, subject): ``(occurrence index, prediction-time index)`` or None.
 
     The occurrence ``t_c`` is uniform among those with an eligible prediction time in the open range
@@ -393,7 +401,11 @@ def place_inside(tt: np.ndarray, pts: np.ndarray, s0: int, d: int, L: int, u: fl
     """
     a = np.searchsorted(pts, tt - s0 - d, side="right")
     b = np.searchsorted(pts, tt - s0, side="left")
-    good = np.flatnonzero(b > a)
+    if bracket:  # both neighbours of the target t - L must lie in the window range
+        k_all = np.searchsorted(pts, tt - L, side="right") - 1
+        good = np.flatnonzero((k_all >= a) & (k_all + 1 < b))
+    else:
+        good = np.flatnonzero(b > a)
     if not len(good):
         return None
     j = int(good[min(int(u * len(good)), len(good) - 1)])
@@ -582,7 +594,7 @@ def apply_anchoring(
     schema = {"_row": pl.Int64, "_cid": pl.Int64, "anchor_code": pl.Utf8, SID: pl.Int64, "shard": pl.Utf8,
               "anchor_slot": pl.Int32, "s0_days": pl.Float64, "d_days": pl.Float64, "anchor_U": pl.Float64,
               "anchor_outside_intended": pl.Boolean, "strict_inside": pl.Boolean, "lookback_us": pl.Int64,
-              "n_feasible_subjects": pl.Int64, "inside_round": pl.Int32}
+              "n_feasible_subjects": pl.Int64, "inside_round": pl.Int32, "bracketed": pl.Boolean}
     plan = pl.DataFrame(
         {
             "_row": rows_used.astype(np.int64),
@@ -599,20 +611,22 @@ def apply_anchoring(
             "lookback_us": lookback,
             "n_feasible_subjects": n_feasible,
             "inside_round": np.zeros(P, np.int32),
+            "bracketed": np.zeros(P, bool),
         },
         schema=schema,
     )
 
     # Pass 2: per shard, pick the occurrence and the prediction time.  Inside rows whose subject has no
-    # occurrence that fits inside the window are redrawn (new subject, same window and U); after
-    # max_inside_rounds redraws they are placed like the outside rows (the event may then fall outside).
-    def place(rows: pl.DataFrame) -> pl.DataFrame:
+    # occurrence that fits are redrawn (new subject, same window and U).  Schedule: with bracket_position,
+    # max_inside_rounds rounds with bracketing, then max_inside_rounds rounds without it (still inside the
+    # window); finally one round placed like the outside rows (the event may then fall outside).
+    def place(rows: pl.DataFrame, bracket: bool) -> pl.DataFrame:
         jobs_ = []
         for i, s in enumerate(shards):
             part = rows.filter(pl.col("shard") == s)
             if part.height:
                 jobs_.append((s, events_dir / f"{s}.parquet", pt_dir / f"{s}.parquet", min_pt_index, part,
-                              int(rng.integers(0, 2**63 - 1)) ^ i))
+                              int(rng.integers(0, 2**63 - 1)) ^ i, bracket))
         return pl.concat(_map(anchor_shard, jobs_, max_workers), how="diagonal_relaxed") if jobs_ else rows.clear()
 
     def no_subject_rows(rows: pl.DataFrame) -> pl.DataFrame:
@@ -629,12 +643,17 @@ def apply_anchoring(
     done = [no_subject_rows(plan.filter(pl.col(SID) < 0))]
     pending = plan.filter(pl.col(SID) >= 0)
     n_redraws = 0
-    for rnd in range(acfg.max_inside_rounds + 1):
+    R = acfg.max_inside_rounds
+    schedule = ([True] * R if acfg.bracket_position else []) + [False] * R  # bracket flag per strict round
+    for rnd in range(len(schedule) + 1):
         if not pending.height:
             break
-        if rnd == acfg.max_inside_rounds:
+        last = rnd == len(schedule)
+        if last:
             pending = pending.with_columns(pl.lit(False).alias("strict_inside"))
-        res = place(pending.with_columns(pl.lit(rnd, dtype=pl.Int32).alias("inside_round")))
+        bracket = False if last else schedule[rnd]
+        res = place(pending.with_columns(pl.lit(rnd, dtype=pl.Int32).alias("inside_round"),
+                                         pl.lit(bracket).alias("bracketed")), bracket)
         done.append(res.filter(pl.col("status") != "retry"))
         retry = res.filter(pl.col("status") == "retry").select(list(schema))
         if not retry.height:
@@ -681,6 +700,21 @@ def apply_anchoring(
                          ok, time.perf_counter() - t_start)
     summary["band_max_subjects_effective"] = float(band_max)
     summary["n_inside_subject_redraws"] = int(n_redraws)
+    if ok.height:
+        strict_rows = ok.filter((pl.col("anchor_slot") >= 0) & ~pl.col("anchor_outside_intended"))
+        if strict_rows.height:
+            summary["frac_inside_rows_bracketed"] = float(strict_rows["bracketed"].mean())
+            summary["frac_inside_rows_unconstrained_fallback"] = float(
+                (strict_rows["inside_round"] == len(schedule)).mean())
+    if ok.height:  # timeline-density tilt: prediction times per subject, anchored rows vs. eligible subjects
+        npt = ok.select(SID).join(counts.select(SID, "n_prediction_times"), on=SID, how="left")["n_prediction_times"]
+        summary["pred_times_per_subject"] = {
+            "anchored_rows_median": float(npt.median()), "anchored_rows_mean": float(npt.mean()),
+            "eligible_subjects_median": float(counts["n_prediction_times"].median()),
+            "eligible_subjects_mean": float(counts["n_prediction_times"].mean())}
+        fin = ok.filter((pl.col("anchor_slot") >= 0) & ~pl.col("anchor_outside_intended") & pl.col("anchor_inside"))
+        if fin.height:
+            summary["mean_abs_position_minus_U"] = float((fin["anchor_position"] - fin["anchor_U"]).abs().mean())
     return contexts, anchors, code_groups, summary
 
 
