@@ -30,7 +30,9 @@ stage "training labels ($RUN_ID) -> $OUT/train"
 $EQ_PY "$PIPE/generate_labels.py" config="$EXP/sampler.yaml" \
   data_dir="$TOKENIZED_EVENTS_DIR" out_dir="$OUT" query_codes="$TENSORIZED_COHORT_DIR" \
   ontology_dir="$ONTOLOGY_DIR" split=train max_workers=8 report_dir="$EXP/results"
-ln -sfn "$MULTITASK_TASKS_DIR/tuning" "$OUT/tuning"   # model selection stays on the natural tuning split
+# model selection stays on the natural tuning split. A real directory of per-file links: the dataset finds
+# files with rglob, which does not descend into a symlinked directory.
+rm -rf "$OUT/tuning" && cp -rs "$(realpath "$MULTITASK_TASKS_DIR/tuning")" "$OUT/tuning"
 
 stage "integrity check (+ repair)"
 $EQ_PY "$PIPE/validate_labels.py" --labels-dir "$OUT/train" --data-dir "$TOKENIZED_EVENTS_DIR" \
