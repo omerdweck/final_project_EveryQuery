@@ -40,7 +40,7 @@ for split in train tuning; do
   EQ_generate_evaluation_query_sequences \
     data_dir="$TOKENIZED_EVENTS_DIR" out_dir="$WORK/grid_$split" query_codes="$TENSORIZED_COHORT_DIR" \
     split="$split" contexts_path="$WORK/contexts_$split.parquet" sequences_path="$TASKS" \
-    ontology_dir="$ONTOLOGY_DIR" min_task_positives=0 overwrite=true
+    ontology_dir="$ONTOLOGY_DIR" min_task_positives=null overwrite=true
 done
 
 for split in train tuning held_out; do
