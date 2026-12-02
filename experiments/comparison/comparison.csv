@@ -1,0 +1,2 @@
+id,kind,title,steps,best_tuning_loss,best_step,table7_mean_auroc,table7_delta_vs_baseline,did_target_minus_control,did_ci_lo,did_ci_hi,panel_auroc_100-500,panel_dauroc_100-500,panel_auroc_500-2k,panel_dauroc_500-2k,panel_auroc_2k-10k,panel_dauroc_2k-10k,panel_auroc_>=10k,panel_dauroc_>=10k
+00_baseline,sampling,"Baseline: reference sampler (patient-uniform), MIMIC-IV v3.1",104149,0.042411770671606064,85935,0.8422315760151557,,,,,,,,,,,,

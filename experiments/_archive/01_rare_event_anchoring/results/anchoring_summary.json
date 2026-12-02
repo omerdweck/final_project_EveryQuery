@@ -1,0 +1,70 @@
+{
+  "allocated_anchors_per_target": {
+    "max": 2635,
+    "median": 1356.0,
+    "min": 958
+  },
+  "anchors_per_subject": {
+    "max": 779,
+    "mean": 18.62826802459169,
+    "n_subjects": 80515,
+    "p99": 179.0
+  },
+  "anchors_per_subject_code": {
+    "max": 88,
+    "mean": 2.9615241081495203,
+    "p99": 18.0
+  },
+  "config": {
+    "band_max_subjects": 2000,
+    "band_min_subjects": 100,
+    "exclude_prefixes": [
+      "TIMELINE",
+      "MEDS_BIRTH"
+    ],
+    "extra": {
+      "max_retries": 10
+    },
+    "gamma": -0.5,
+    "max_per_subject": 10,
+    "n_strata": 10,
+    "num_target_codes": 1000,
+    "rate": 0.3,
+    "target_seed": 0
+  },
+  "feasible_subjects_per_anchor": {
+    "median": 389.0,
+    "p10": 104.0
+  },
+  "frac_inside_anchor_window": 0.6216883131906427,
+  "frac_virtual_window": 0.07782285620943358,
+  "lookback_days_quantiles": {
+    "0.1": 2.0625,
+    "0.25": 14.229166666666666,
+    "0.5": 79.94027777777778,
+    "0.75": 270.890625,
+    "0.9": 699.7548611111114
+  },
+  "n_anchor_rows_drawn": 1500899,
+  "n_anchored_ok": 1499855,
+  "n_anchors_placed": 1500899,
+  "n_anchors_unplaced_caps": 0,
+  "n_band_codes": 6848,
+  "n_codes_with_eligible_occurrences": 13842,
+  "n_contexts": 5000000,
+  "n_control_codes": 5848,
+  "n_eligible_subjects": 142171,
+  "n_fallback_to_reference": 1044,
+  "n_target_codes": 1000,
+  "n_targets_at_cap": 138,
+  "realized_anchor_rate": 0.299971,
+  "seconds": 136.0,
+  "slot_histogram": {
+    "-1": 116723,
+    "0": 276553,
+    "1": 277526,
+    "2": 276349,
+    "3": 275857,
+    "4": 276847
+  }
+}

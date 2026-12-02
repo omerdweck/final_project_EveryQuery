@@ -1,0 +1,14 @@
+id: 00_baseline
+kind: sampling
+title: "Baseline: reference sampler (patient-uniform), MIMIC-IV v3.1"
+description: |
+  EQ-multitask (EveryQuery commit 13d7df8) trained with the paper's Table 3 hyper-parameters on 5M
+  training contexts from the reference sampler: subjects uniform, prediction times uniform, window
+  starts/ends and clause codes uniform over all 21,071 ontology nodes. Produced by the shared pipeline
+  slurm/pipeline/01_etl -> 02_process -> 03_labels -> 04_train -> 05_eval (MIMIC_VERSION=3.1).
+  Every sampling experiment is compared against this run.
+mimic_version: "3.1"
+exp_name: baseline_paper
+run_dir: data/v3.1/results/baseline_paper/2026-11-17/12-56-32
+labels_dir: data/v3.1/multitask_tasks
+baseline: null

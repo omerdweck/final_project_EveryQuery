@@ -1,0 +1,53 @@
+#!/bin/bash
+#SBATCH --job-name=eq_eval
+#SBATCH --partition=main
+#SBATCH --gpus=rtx_3090:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=48G
+#SBATCH --time=0-12:00:00
+#SBATCH --mail-user=omerdw@post.bgu.ac.il
+#SBATCH --mail-type=END,FAIL
+
+# Step 3 (GPU) for ANY sampling experiment:  sbatch eval.sbatch <exp_dir>   (after training)
+# Table 7, all-vocabulary panel (this run; the baseline once), panel along training, summaries.
+set -euo pipefail
+umask 077
+EXP=$(realpath "${1:?usage: eval.sbatch <exp_dir>}")
+export MIMIC_VERSION=${MIMIC_VERSION:-3.1}
+source /home/omerdw/final_project/slurm/pipeline/common.sh
+COMMON=/home/omerdw/final_project/experiments/common
+eval "$($EQ_PY "$COMMON/runcfg.py" "$EXP" --shell)"
+RUN=$RUN_RUN_DIR_RESOLVED
+BASE=$(dirname "$EXP")/${RUN_BASELINE:-00_baseline}
+[ -n "$RUN" ] && [ -d "$RUN" ] || die "no trained run for $RUN_EXP_NAME"
+eval "$($EQ_PY "$COMMON/runcfg.py" "$BASE" --shell)"
+BASE_RUN=$RUN_RUN_DIR_RESOLVED
+PANEL_DIR=$(dirname "$MULTITASK_TASKS_DIR")/eval_vocab_panel
+cd "$EXP/logs"
+
+stage "Table 7 (shared pipeline 05_eval, in_icu cohort as for the baseline)"
+bash /home/omerdw/final_project/slurm/pipeline/05_eval.sbatch "$RUN" in_icu
+
+stage "panel: this run"
+DELTA=()
+[ -s "$EXP/results/prior_delta.parquet" ] && DELTA=(--delta "$EXP/results/prior_delta.parquet")
+$EQ_PY "$COMMON/vocab_panel_score.py" --run-dir "$RUN" --panel-dir "$PANEL_DIR" --out "$EXP/results/panel_metrics.parquet" "${DELTA[@]}"
+if [ ! -s "$BASE/results/panel_metrics.parquet" ]; then
+  stage "panel: baseline (once)"
+  $EQ_PY "$COMMON/vocab_panel_score.py" --run-dir "$BASE_RUN" --panel-dir "$PANEL_DIR" --out "$BASE/results/panel_metrics.parquet"
+fi
+
+stage "panel along training (step checkpoints, 204,800-context subset)"
+mkdir -p "$EXP/results/panel_steps"
+for ck in "$RUN"/step_checkpoints/*.ckpt "$RUN/checkpoints/last.ckpt"; do
+  [ -s "$ck" ] || continue
+  step=$($EQ_PY -c "import torch,sys; print(torch.load(sys.argv[1], map_location='cpu', weights_only=False)['global_step'])" "$ck")
+  $EQ_PY "$COMMON/vocab_panel_score.py" --run-dir "$RUN" --ckpt "$ck" --panel-dir "$PANEL_DIR" \
+    --max-batches 800 --out "$EXP/results/panel_steps/step=$step.parquet"
+done
+
+stage "summaries + comparison"
+$EQ_PY "$COMMON/summarize_run.py" "$BASE"
+$EQ_PY "$COMMON/summarize_run.py" "$EXP"
+$EQ_PY "$COMMON/compare_runs.py"
+stage "DONE"

@@ -1,0 +1,15 @@
+id: 01_rare_event_anchoring
+kind: sampling
+title: "Sampling method 1: rare-event anchoring (Method A, reference windows)"
+description: |
+  30% of the 5M training contexts are anchored on an occurrence of one of 1,000 randomly chosen,
+  prevalence-stratified target codes (100-2,000 eligible train subjects), drawn with
+  q(c) ∝ pi_c^-0.5 and capped at 10 anchored contexts per eligible subject; the rest of the band is
+  the control group. Windows, clauses, labels, model and training are identical to the baseline;
+  only which (subject, prediction time) rows are sampled changes. See PLAN.md.
+mimic_version: "3.1"
+exp_name: m1_anchor_rho0.3
+run_dir: latest
+labels_dir: data/v3.1/multitask_tasks_m1_anchor
+baseline: 00_baseline
+sampler_config: configs/anchoring.yaml

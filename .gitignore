@@ -1,0 +1,39 @@
+# --- Data: MIMIC-IV / PhysioNet data must never be pushed ---
+data/
+*.parquet
+*.npy
+*.npz
+*.csv.gz
+
+# --- Environments ---
+envs/
+.venv/
+venv/
+
+# --- Nested repo (tracked separately as a fork) ---
+EveryQuery/
+
+# --- Outputs, logs, checkpoints ---
+outputs/
+slurm/logs/
+experiments/**/logs/
+*.log
+*.out
+*.err
+*.ckpt
+*.pt
+*.pth
+wandb/
+lightning_logs/
+
+# --- Python ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Local / secrets ---
+env.sh
+.env
+.env.*
+.claude/settings.local.json

@@ -1,0 +1,16 @@
+# Sampling method 1: rare-event anchoring (Method A with reference windows). See PLAN.md, section 5.
+# Keys not set here keep the baseline value (5M contexts, 5 windows, seed 1, same window distribution).
+num_training_examples: 5000000
+seed: 1
+strategies:
+  - name: anchoring
+    rate: 0.3                 # rho: share of contexts that are anchored
+    gamma: -0.5               # q(c) ∝ pi_c^gamma over the target codes
+    band_min_subjects: 100    # target / control band: eligible train subjects in [min, max)
+    band_max_subjects: 2000
+    num_target_codes: 1000    # random, prevalence-stratified target set; the rest of the band = controls
+    target_seed: 0
+    n_strata: 10
+    max_per_subject: 10       # per-code cap: anchored contexts <= max_per_subject x eligible subjects
+    exclude_prefixes: [TIMELINE, MEDS_BIRTH]
+plugins: []

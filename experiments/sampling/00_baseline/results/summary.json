@@ -1,0 +1,37 @@
+{
+  "id": "00_baseline",
+  "title": "Baseline: reference sampler (patient-uniform), MIMIC-IV v3.1",
+  "kind": "sampling",
+  "run_dir": "/home/omerdw/final_project/data/v3.1/results/baseline_paper/2026-11-17/12-56-32",
+  "baseline": null,
+  "generated": "2026-11-26T13:49:32",
+  "training": {
+    "best_tuning_loss": 0.042411770671606064,
+    "best_step": 85935,
+    "final_tuning_loss": 0.042421091347932816,
+    "total_steps": 104149,
+    "wall_hours": 3.78,
+    "hparams": {
+      "layers": 6,
+      "hidden": 384,
+      "heads": 6,
+      "lr": 0.0005,
+      "weight_decay": 0.05,
+      "batch_size": 96,
+      "max_epochs": 2,
+      "precision": "bf16-mixed",
+      "seed": 140799,
+      "mlp_dropout": 0.0,
+      "task_labels_dir": "/home/omerdw/final_project/data/v3.1/multitask_tasks"
+    }
+  },
+  "table7": {
+    "cohort_dir": "eval_table7_in_icu",
+    "mean_auroc": 0.8422315760151557,
+    "paper_mean_auroc": 0.8489210526315791,
+    "n_tasks": 38
+  },
+  "figures": [
+    "training_curves.png"
+  ]
+}
