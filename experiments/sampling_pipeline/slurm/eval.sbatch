@@ -26,7 +26,11 @@ PANEL_DIR=$(dirname "$MULTITASK_TASKS_DIR")/eval_vocab_panel
 cd "$EXP/logs"
 
 stage "Table 7 (shared pipeline 05_eval, in_icu cohort as for the baseline)"
-bash /home/omerdw/final_project/slurm/pipeline/05_eval.sbatch "$RUN" in_icu
+# The task file must match the dataset's ontology (the v3.1 baseline grid was built from eval/v3.1/; the
+# default eval/mimic_table7_tasks.yaml is the v2.2 mapping and differs on 3 lab thresholds).
+TASKS=/home/omerdw/final_project/eval/v$MIMIC_VERSION/mimic_table7_tasks.yaml
+[ -s "$TASKS" ] || TASKS=/home/omerdw/final_project/eval/mimic_table7_tasks.yaml
+bash /home/omerdw/final_project/slurm/pipeline/05_eval.sbatch "$RUN" in_icu "$TASKS"
 
 stage "panel: this run"
 DELTA=()

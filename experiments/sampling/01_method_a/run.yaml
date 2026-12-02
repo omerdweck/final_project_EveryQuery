@@ -1,0 +1,15 @@
+id: 01_method_a
+kind: sampling
+title: "Method A (Arm 1): rare-event-anchored window sampling, reference windows"
+description: |
+  30% of the 5M training contexts are anchored on an occurrence of one of 1,000 randomly chosen,
+  prevalence-stratified rare target codes (>= 100 eligible train subjects and prevalence < 1%),
+  drawn with q(c) ∝ pi_c^-0.5 and capped at 10 anchored contexts per eligible subject. The event
+  sits inside one of the context's own (unchanged) finite windows at position ~U(0,1); 10% of the
+  anchors are placed after the window end (p_outside). The rest of the band is the control group.
+  Windows, clauses, labels, model (6 layers, as Arm 0) and training are identical to the baseline.
+mimic_version: "3.1"
+exp_name: m1a_rho0.3_g-0.5_po0.1
+run_dir: latest
+labels_dir: data/v3.1/multitask_tasks_m1a_rho0.3_g-0.5_po0.1
+baseline: 00_baseline

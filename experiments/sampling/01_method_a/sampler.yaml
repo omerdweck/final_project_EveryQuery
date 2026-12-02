@@ -1,0 +1,18 @@
+# Method A, first configuration (literature review, Part B, Stage 1 / Table 3).
+# Keys not set here keep the baseline value (5M contexts, 5 windows, seed 1, same window distribution).
+num_training_examples: 5000000
+seed: 1
+strategies:
+  - name: anchoring
+    rate: 0.3                  # rho: share of contexts that are anchored ({0.1, 0.2, 0.3})
+    gamma: -0.5                # q(c) ∝ pi_c^gamma over the target codes ({-0.5, -1})
+    p_outside: 0.1             # safeguard 3: share of finite-window anchors placed after the window ({0.1, 0.2})
+    band_min_subjects: 100     # rare band: >= 100 eligible train subjects ...
+    band_max_prevalence: 0.01  # ... and patient-level prevalence < 1% (the review's "weak event" threshold)
+    num_target_codes: 1000     # random, prevalence-stratified target set; the rest of the band = controls
+    target_seed: 0
+    n_strata: 10
+    max_per_subject: 10        # per-code cap: anchored contexts <= max_per_subject x eligible subjects
+    max_inside_rounds: 5       # subject redraws so that inside anchors really fall inside their window
+    exclude_prefixes: [TIMELINE, MEDS_BIRTH]
+plugins: []
