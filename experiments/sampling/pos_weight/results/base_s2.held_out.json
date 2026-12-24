@@ -1,0 +1,15 @@
+{
+  "run_dir": "/home/omerdw/final_project/data/v3.1/results/pos_weight/base_s2/2026-12-24/14-15-08",
+  "ckpt": "/home/omerdw/final_project/data/v3.1/results/pos_weight/base_s2/2026-12-24/14-15-08/checkpoints/last.ckpt",
+  "panel_dir": "/home/omerdw/final_project/data/v3.1/eval_vocab_panel",
+  "n_rows": 614400,
+  "horizons": [
+    1,
+    7,
+    30,
+    90,
+    365
+  ],
+  "seconds": 174.9,
+  "delta": "None"
+}

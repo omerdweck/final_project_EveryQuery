@@ -1,0 +1,13 @@
+id: CTX1024_N1M
+kind: sampling
+title: "Context window 1024 (Reference sampler, N = 1M prompts)"
+description: |
+  Same as CTX256_N1M (same label files, seed, 6 layers, 2 epochs); the only change is
+  datamodule.config.max_seq_len = 1024 instead of 256.
+mimic_version: "3.1"
+exp_name: ctx1024_N1M
+run_dir: latest
+labels_dir: data/v3.1/grid/REF_N1M
+baseline: CTX256_N1M
+n_prompts: 1000000
+max_seq_len: 1024

@@ -1,0 +1,12 @@
+id: CTX256_N1M
+kind: sampling
+title: "Context window 256 (Reference sampler, N = 1M prompts)"
+description: |
+  The baseline window, trained next to CTX1024_N1M: same label files and settings as grid/REF_N1M.
+mimic_version: "3.1"
+exp_name: ctx256_N1M
+run_dir: latest
+labels_dir: data/v3.1/grid/REF_N1M
+baseline: CTX256_N1M
+n_prompts: 1000000
+max_seq_len: 256
