@@ -1,0 +1,12 @@
+train 16 parts
+held_out 15 parts
+rows 8000 7500 codes 2238 [np.int64(758), np.int64(981), np.int64(499)]
+{'run': 'REF_N10M', 'loss_train': 0.03574, 'auc_rare_train': 0.96218, 'auc_mid_train': 0.94388, 'auc_common_train': 0.89997, 'dloss_train': [0.0, 0.0, 0.0], 'loss_held_out': 0.03512, 'auc_rare_held_out': 0.95682, 'auc_mid_held_out': 0.93962, 'auc_common_held_out': 0.89229, 'dloss_held_out': [0.0, 0.0, 0.0]}
+{'run': 'REF_N10M_s2', 'loss_train': 0.036, 'auc_rare_train': 0.96154, 'auc_mid_train': 0.94265, 'auc_common_train': 0.89897, 'dloss_train': [0.00026, 0.00012, 0.00039], 'loss_held_out': 0.03537, 'auc_rare_held_out': 0.95483, 'auc_mid_held_out': 0.93801, 'auc_common_held_out': 0.89083, 'dloss_held_out': [0.00024, 0.00013, 0.00037]}
+{'run': 'A_N10M_m2_r1', 'loss_train': 0.03571, 'auc_rare_train': 0.96226, 'auc_mid_train': 0.94363, 'auc_common_train': 0.9015, 'dloss_train': [-3e-05, -0.00014, 0.00011], 'loss_held_out': 0.03502, 'auc_rare_held_out': 0.95791, 'auc_mid_held_out': 0.94013, 'auc_common_held_out': 0.89392, 'dloss_held_out': [-0.00011, -0.00024, 2e-05]}
+{'run': 'A_N10M_m5_r5', 'loss_train': 0.03762, 'auc_rare_train': 0.95595, 'auc_mid_train': 0.93607, 'auc_common_train': 0.88785, 'dloss_train': [0.00189, 0.00164, 0.00213], 'loss_held_out': 0.03707, 'auc_rare_held_out': 0.95087, 'auc_mid_held_out': 0.93204, 'auc_common_held_out': 0.882, 'dloss_held_out': [0.00195, 0.00174, 0.00214]}
+{'run': 'A_N10M_m5_r10', 'loss_train': 0.03861, 'auc_rare_train': 0.9546, 'auc_mid_train': 0.93602, 'auc_common_train': 0.88552, 'dloss_train': [0.00287, 0.00255, 0.00315], 'loss_held_out': 0.03847, 'auc_rare_held_out': 0.94891, 'auc_mid_held_out': 0.92974, 'auc_common_held_out': 0.87851, 'dloss_held_out': [0.00334, 0.0031, 0.00365]}
+REF_N10M_s2 dAUROC train -0.001 held -0.0017
+A_N10M_m2_r1 dAUROC train 0.0003 held 0.001
+A_N10M_m5_r5 dAUROC train -0.0082 held -0.0076
+A_N10M_m5_r10 dAUROC train -0.0092 held -0.0101
