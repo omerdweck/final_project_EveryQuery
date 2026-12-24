@@ -1,0 +1,85 @@
+{
+  "labels_dir": "/home/omerdw/final_project/data/v3.1/grid/A_N5M_m10_r2/train",
+  "n_shards": 292,
+  "n_contexts": 5000000,
+  "num_bounds": 5,
+  "context_sampling": {
+    "strategies": [
+      {
+        "band_max_prevalence": 0.02,
+        "band_min_subjects": 1,
+        "bracket_position": true,
+        "exclude_prefixes": [
+          "TIMELINE",
+          "MEDS_BIRTH"
+        ],
+        "max_per_subject": 1000000000.0,
+        "multiplier": 10,
+        "name": "anchoring",
+        "p_outside": 0.0,
+        "q0_path": "/home/omerdw/final_project/data/v3.1/reference_q0.parquet"
+      }
+    ]
+  },
+  "window_type_share": {
+    "finite_le7d": 0.1035428,
+    "finite_7_90d": 0.13608496,
+    "finite_gt90d": 0.160299,
+    "event_end": 0.40005768,
+    "event_start": 0.20001556
+  },
+  "frac_empty_windows": 0.32314036,
+  "mean_positives_per_window": 369.73190688,
+  "exposure_contexts_per_subject": {
+    "n_subjects": 142171,
+    "mean": 35.16891630501298,
+    "p50": 25.0,
+    "p99": 191.0,
+    "max": 971
+  },
+  "median_pos_windows_by_band": {
+    "100-500": {
+      "finite_le7d": 554.0,
+      "finite_7_90d": 2183.0,
+      "finite_gt90d": 5854.0,
+      "event_end": 18693.0,
+      "event_start": 905.0,
+      "all": 28487.0,
+      "n_codes": 1809
+    },
+    "500-2000": {
+      "finite_le7d": 2910.5,
+      "finite_7_90d": 9938.5,
+      "finite_gt90d": 24680.0,
+      "event_end": 76718.0,
+      "event_start": 3453.0,
+      "all": 117468.5,
+      "n_codes": 4508
+    },
+    "2000-10000": {
+      "finite_le7d": 8979.0,
+      "finite_7_90d": 30510.5,
+      "finite_gt90d": 76080.5,
+      "event_end": 237458.0,
+      "event_start": 11228.0,
+      "all": 366700.5,
+      "n_codes": 4598
+    },
+    "10000-inf": {
+      "finite_le7d": 62763.0,
+      "finite_7_90d": 181991.5,
+      "finite_gt90d": 390871.5,
+      "event_end": 1145922.0,
+      "event_start": 61014.5,
+      "all": 1851806.0,
+      "n_codes": 2498
+    }
+  },
+  "anchor_check": {
+    "n_checked": 2313731,
+    "frac_inside_anchor_window": 0.985140319036441,
+    "frac_positive_given_inside": 1.0,
+    "frac_positive_given_outside": 0.005898681471200555,
+    "frac_context_has_anchor_positive": 0.9966573469430975
+  }
+}

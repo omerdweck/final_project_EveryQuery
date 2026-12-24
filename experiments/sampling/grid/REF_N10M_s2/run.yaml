@@ -1,0 +1,12 @@
+id: REF_N10M_s2
+kind: sampling
+title: "Reference sampler, N = 10M prompts, sampling seed 2, training seed 140800"
+description: |
+  Arm 0 at budget N = 10M (METHOD_A_GRID_PLAN.md). The _s2 run changes both seeds: the noise level at this budget.
+mimic_version: "3.1"
+exp_name: grid_REF_N10M_s2
+run_dir: latest
+labels_dir: data/v3.1/grid/REF_N10M_s2
+baseline: REF_N10M
+n_prompts: 10000000
+train_seed: 140800

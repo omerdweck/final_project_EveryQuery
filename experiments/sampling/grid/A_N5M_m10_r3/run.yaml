@@ -1,0 +1,12 @@
+id: A_N5M_m10_r3
+kind: sampling
+title: "Method A, N = 5M, m = x10, r = 3%"
+description: |
+  Rare-event-anchored sampling (research plan Section 6): every code with patient-level training prevalence
+  < 3% gets m x its Reference virtual-anchor rate q0. Compared with the Reference of the same N (../00_baseline).
+mimic_version: "3.1"
+exp_name: grid_A_N5M_m10_r3
+run_dir: latest
+labels_dir: data/v3.1/grid/A_N5M_m10_r3
+baseline: ../00_baseline
+n_prompts: 5000000

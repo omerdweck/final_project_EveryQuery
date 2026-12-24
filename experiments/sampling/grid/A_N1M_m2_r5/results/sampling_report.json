@@ -1,0 +1,149 @@
+{
+  "anchoring": {
+    "allocated_anchors_per_target": {
+      "max": 184,
+      "median": 5.0,
+      "min": 0
+    },
+    "anchors_per_subject": {
+      "max": 55,
+      "mean": 2.446599519078082,
+      "n_subjects": 44082,
+      "p99": 13.0
+    },
+    "anchors_per_subject_code": {
+      "max": 3,
+      "mean": 1.0073225176758478,
+      "p99": 1.0
+    },
+    "band_max_subjects_effective": 7108.55,
+    "config": {
+      "band_max_prevalence": 0.05,
+      "band_max_subjects": 2000,
+      "band_min_subjects": 1,
+      "bracket_position": true,
+      "exclude_prefixes": [
+        "TIMELINE",
+        "MEDS_BIRTH"
+      ],
+      "extra": {},
+      "gamma": -0.5,
+      "max_anchors_per_subject": null,
+      "max_inside_rounds": 5,
+      "max_per_subject": 1000000000.0,
+      "max_per_subject_code": null,
+      "multiplier": 2,
+      "n_strata": 10,
+      "num_target_codes": 1000,
+      "p_outside": 0.0,
+      "q0_path": "/home/omerdw/final_project/data/v3.1/reference_q0.parquet",
+      "rate": 0.0,
+      "subject_only": false,
+      "subjects_from": null,
+      "target_seed": 0
+    },
+    "drawn_U_mean_inside_rows": 0.5007556251512472,
+    "feasible_subjects_per_anchor": {
+      "median": 1685.0,
+      "p10": 555.0
+    },
+    "frac_inside_anchor_window": 0.9863046757164404,
+    "frac_inside_rows_bracketed": 0.8914429361488185,
+    "frac_inside_rows_unconstrained_fallback": 0.015284062342885872,
+    "frac_inside_when_intended_inside": 0.9863046757164404,
+    "frac_inside_when_intended_outside": null,
+    "frac_outside_intended": 0.0,
+    "frac_virtual_window": 0.07789450260081038,
+    "lookback_days_quantiles": {
+      "0.1": 1.211111111111111,
+      "0.25": 5.715277777777778,
+      "0.5": 35.83333333333333,
+      "0.75": 152.46770833333335,
+      "0.9": 437.3506944444444
+    },
+    "mean_abs_position_minus_U": 0.07420727503676154,
+    "multiplier_mode": {
+      "S": 0.09728488709735353,
+      "derived_anchor_share": 0.10776920171917542,
+      "m": 2.0,
+      "mS": 0.19456977419470706,
+      "n_band_codes_with_q0": 11037,
+      "r": 0.05,
+      "realized_aggregate_m": 2.0007590135170314,
+      "realized_anchor_share": 0.107851,
+      "realized_m_per_code": {
+        "median": 1.978502413503503,
+        "p10": 0.8921490000000001,
+        "p90": 2.3026196478742946
+      },
+      "share_codes_below_0.9m": 0.1950711243997463
+    },
+    "n_anchor_rows_drawn": 107892,
+    "n_anchored_ok": 107851,
+    "n_anchors_placed": 107892,
+    "n_anchors_unplaced_caps": 0,
+    "n_band_codes": 11038,
+    "n_codes_with_eligible_occurrences": 13842,
+    "n_contexts": 1000000,
+    "n_control_codes": 0,
+    "n_eligible_subjects": 142171,
+    "n_fallback_to_reference": 41,
+    "n_inside_subject_redraws": 121762,
+    "n_target_codes": 11038,
+    "n_targets_at_cap": 0,
+    "pred_times_per_subject": {
+      "anchored_rows_mean": 2225.611862662377,
+      "anchored_rows_median": 1239.0,
+      "eligible_subjects_mean": 521.5792109501938,
+      "eligible_subjects_median": 219.0
+    },
+    "realized_anchor_rate": 0.107851,
+    "realized_position_deciles": [
+      13158,
+      9677,
+      9279,
+      8973,
+      8967,
+      8805,
+      9199,
+      9374,
+      9639,
+      11017
+    ],
+    "realized_position_mean": 0.4899320000978158,
+    "seconds": 254.4,
+    "slot_histogram": {
+      "-1": 8401,
+      "0": 20025,
+      "1": 19918,
+      "2": 19692,
+      "3": 19794,
+      "4": 20021
+    },
+    "subject_only": false,
+    "subjects_from": null
+  },
+  "contexts_per_subject": {
+    "max": 60,
+    "mean": 7.042402304274034,
+    "p99": 16.0
+  },
+  "distinct_subjects": 141997,
+  "n_contexts": 1000000,
+  "strategies": [
+    {
+      "band_max_prevalence": 0.05,
+      "band_min_subjects": 1,
+      "bracket_position": true,
+      "exclude_prefixes": [
+        "TIMELINE",
+        "MEDS_BIRTH"
+      ],
+      "max_per_subject": 1000000000.0,
+      "multiplier": 2,
+      "name": "anchoring",
+      "p_outside": 0.0,
+      "q0_path": "/home/omerdw/final_project/data/v3.1/reference_q0.parquet"
+    }
+  ]
+}

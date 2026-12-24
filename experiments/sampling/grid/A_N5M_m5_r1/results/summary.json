@@ -1,0 +1,1270 @@
+{
+  "id": "A_N5M_m5_r1",
+  "title": "Method A, N = 5M, m = x5, r = 1%",
+  "kind": "sampling",
+  "run_dir": "/home/omerdw/final_project/data/v3.1/results/grid_A_N5M_m5_r1/2026-12-15/04-55-59",
+  "baseline": "../00_baseline",
+  "generated": "2026-12-15T09:51:57",
+  "training": {
+    "best_tuning_loss": 0.04294539988040924,
+    "best_step": 96351,
+    "final_tuning_loss": 0.04301156848669052,
+    "total_steps": 104149,
+    "wall_hours": 3.92,
+    "hparams": {
+      "layers": 6,
+      "hidden": 384,
+      "heads": 6,
+      "lr": 0.0005,
+      "weight_decay": 0.05,
+      "batch_size": 96,
+      "max_epochs": 2,
+      "precision": "bf16-mixed",
+      "seed": 140799,
+      "mlp_dropout": 0.0,
+      "task_labels_dir": "/home/omerdw/final_project/data/v3.1/grid/A_N5M_m5_r1"
+    },
+    "baseline": {
+      "best_tuning_loss": 0.042411770671606064,
+      "best_step": 85935,
+      "final_tuning_loss": 0.042421091347932816,
+      "total_steps": 104149,
+      "wall_hours": 3.78
+    }
+  },
+  "realized": {
+    "labels_dir": "/home/omerdw/final_project/data/v3.1/grid/A_N5M_m5_r1/train",
+    "n_shards": 292,
+    "n_contexts": 5000000,
+    "num_bounds": 5,
+    "context_sampling": {
+      "strategies": [
+        {
+          "band_max_prevalence": 0.01,
+          "band_min_subjects": 1,
+          "bracket_position": true,
+          "exclude_prefixes": [
+            "TIMELINE",
+            "MEDS_BIRTH"
+          ],
+          "max_per_subject": 1000000000.0,
+          "multiplier": 5,
+          "name": "anchoring",
+          "p_outside": 0.0,
+          "q0_path": "/home/omerdw/final_project/data/v3.1/reference_q0.parquet"
+        }
+      ]
+    },
+    "window_type_share": {
+      "finite_le7d": 0.1035428,
+      "finite_7_90d": 0.13608496,
+      "finite_gt90d": 0.160299,
+      "event_end": 0.40005768,
+      "event_start": 0.20001556
+    },
+    "frac_empty_windows": 0.37191984,
+    "mean_positives_per_window": 218.65365372,
+    "exposure_contexts_per_subject": {
+      "n_subjects": 142171,
+      "mean": 35.16891630501298,
+      "p50": 34.0,
+      "p99": 65.0,
+      "max": 195
+    },
+    "median_pos_windows_by_band": {
+      "100-500": {
+        "finite_le7d": 351.0,
+        "finite_7_90d": 1120.0,
+        "finite_gt90d": 2673.0,
+        "event_end": 8562.0,
+        "event_start": 365.0,
+        "all": 13438.0,
+        "n_codes": 1809
+      },
+      "500-2000": {
+        "finite_le7d": 2183.0,
+        "finite_7_90d": 6126.5,
+        "finite_gt90d": 12237.5,
+        "event_end": 38258.0,
+        "event_start": 1483.5,
+        "all": 60238.5,
+        "n_codes": 4508
+      },
+      "2000-10000": {
+        "finite_le7d": 6830.5,
+        "finite_7_90d": 18233.0,
+        "finite_gt90d": 37361.5,
+        "event_end": 114350.0,
+        "event_start": 4779.0,
+        "all": 183937.0,
+        "n_codes": 4598
+      },
+      "10000-inf": {
+        "finite_le7d": 48117.5,
+        "finite_7_90d": 112196.0,
+        "finite_gt90d": 206381.0,
+        "event_end": 610886.5,
+        "event_start": 27602.5,
+        "all": 1016011.5,
+        "n_codes": 2498
+      }
+    },
+    "anchor_check": {
+      "n_checked": 406283,
+      "frac_inside_anchor_window": 0.9837399674692692,
+      "frac_positive_given_inside": 1.0,
+      "frac_positive_given_outside": 0.0050836339783535585,
+      "frac_context_has_anchor_positive": 0.9964384431541561
+    }
+  },
+  "sampling_report": {
+    "anchoring": {
+      "allocated_anchors_per_target": {
+        "max": 932,
+        "median": 34.0,
+        "min": 0
+      },
+      "anchors_per_subject": {
+        "max": 157,
+        "mean": 5.61792889835313,
+        "n_subjects": 72319,
+        "p99": 41.0
+      },
+      "anchors_per_subject_code": {
+        "max": 22,
+        "mean": 1.1397524588600316,
+        "p99": 3.0
+      },
+      "band_max_subjects_effective": 1421.71,
+      "config": {
+        "band_max_prevalence": 0.01,
+        "band_max_subjects": 2000,
+        "band_min_subjects": 1,
+        "bracket_position": true,
+        "exclude_prefixes": [
+          "TIMELINE",
+          "MEDS_BIRTH"
+        ],
+        "extra": {},
+        "gamma": -0.5,
+        "max_anchors_per_subject": null,
+        "max_inside_rounds": 5,
+        "max_per_subject": 1000000000.0,
+        "max_per_subject_code": null,
+        "multiplier": 5,
+        "n_strata": 10,
+        "num_target_codes": 1000,
+        "p_outside": 0.0,
+        "q0_path": "/home/omerdw/final_project/data/v3.1/reference_q0.parquet",
+        "rate": 0.0,
+        "subject_only": false,
+        "subjects_from": null,
+        "target_seed": 0
+      },
+      "drawn_U_mean_inside_rows": 0.49963960337883584,
+      "feasible_subjects_per_anchor": {
+        "median": 632.0,
+        "p10": 226.0
+      },
+      "frac_inside_anchor_window": 0.9837399674692692,
+      "frac_inside_rows_bracketed": 0.8822707516731995,
+      "frac_inside_rows_unconstrained_fallback": 0.01798522784843879,
+      "frac_inside_when_intended_inside": 0.9837399674692692,
+      "frac_inside_when_intended_outside": null,
+      "frac_outside_intended": 0.0,
+      "frac_virtual_window": 0.07692421292547313,
+      "lookback_days_quantiles": {
+        "0.1": 1.2472222222222222,
+        "0.25": 5.711805555555555,
+        "0.5": 36.09375,
+        "0.75": 151.11041666666665,
+        "0.9": 435.56791666666663
+      },
+      "mean_abs_position_minus_U": 0.07652430940415532,
+      "multiplier_mode": {
+        "S": 0.019939366174320978,
+        "derived_anchor_share": 0.0813801329678447,
+        "m": 5.0,
+        "mS": 0.09969683087160489,
+        "n_band_codes_with_q0": 5965,
+        "r": 0.01,
+        "realized_aggregate_m": 4.993928101941365,
+        "realized_anchor_share": 0.0812566,
+        "realized_m_per_code": {
+          "median": 4.985392369839381,
+          "p10": 4.755532394424396,
+          "p90": 5.160360450673501
+        },
+        "share_codes_below_0.9m": 0.057837384744341996
+      },
+      "n_anchor_rows_drawn": 406480,
+      "n_anchored_ok": 406283,
+      "n_anchors_placed": 406480,
+      "n_anchors_unplaced_caps": 0,
+      "n_band_codes": 5966,
+      "n_codes_with_eligible_occurrences": 13842,
+      "n_contexts": 5000000,
+      "n_control_codes": 0,
+      "n_eligible_subjects": 142171,
+      "n_fallback_to_reference": 197,
+      "n_inside_subject_redraws": 482190,
+      "n_target_codes": 5966,
+      "n_targets_at_cap": 0,
+      "pred_times_per_subject": {
+        "anchored_rows_mean": 2209.748116460694,
+        "anchored_rows_median": 1175.0,
+        "eligible_subjects_mean": 521.5792109501938,
+        "eligible_subjects_median": 219.0
+      },
+      "realized_anchor_rate": 0.0812566,
+      "realized_position_deciles": [
+        50180,
+        36512,
+        34691,
+        33897,
+        33710,
+        33833,
+        34211,
+        34784,
+        36247,
+        40867
+      ],
+      "realized_position_mean": 0.4879189066524051,
+      "seconds": 238.7,
+      "slot_histogram": {
+        "-1": 31253,
+        "0": 75222,
+        "1": 75201,
+        "2": 74514,
+        "3": 74966,
+        "4": 75127
+      },
+      "subject_only": false,
+      "subjects_from": null
+    },
+    "contexts_per_subject": {
+      "max": 195,
+      "mean": 35.16891630501298,
+      "p99": 65.0
+    },
+    "distinct_subjects": 142171,
+    "n_contexts": 5000000,
+    "strategies": [
+      {
+        "band_max_prevalence": 0.01,
+        "band_min_subjects": 1,
+        "bracket_position": true,
+        "exclude_prefixes": [
+          "TIMELINE",
+          "MEDS_BIRTH"
+        ],
+        "max_per_subject": 1000000000.0,
+        "multiplier": 5,
+        "name": "anchoring",
+        "p_outside": 0.0,
+        "q0_path": "/home/omerdw/final_project/data/v3.1/reference_q0.parquet"
+      }
+    ]
+  },
+  "anchoring": {
+    "allocated_anchors_per_target": {
+      "max": 932,
+      "median": 34.0,
+      "min": 0
+    },
+    "anchors_per_subject": {
+      "max": 157,
+      "mean": 5.61792889835313,
+      "n_subjects": 72319,
+      "p99": 41.0
+    },
+    "anchors_per_subject_code": {
+      "max": 22,
+      "mean": 1.1397524588600316,
+      "p99": 3.0
+    },
+    "band_max_subjects_effective": 1421.71,
+    "config": {
+      "band_max_prevalence": 0.01,
+      "band_max_subjects": 2000,
+      "band_min_subjects": 1,
+      "bracket_position": true,
+      "exclude_prefixes": [
+        "TIMELINE",
+        "MEDS_BIRTH"
+      ],
+      "extra": {},
+      "gamma": -0.5,
+      "max_anchors_per_subject": null,
+      "max_inside_rounds": 5,
+      "max_per_subject": 1000000000.0,
+      "max_per_subject_code": null,
+      "multiplier": 5,
+      "n_strata": 10,
+      "num_target_codes": 1000,
+      "p_outside": 0.0,
+      "q0_path": "/home/omerdw/final_project/data/v3.1/reference_q0.parquet",
+      "rate": 0.0,
+      "subject_only": false,
+      "subjects_from": null,
+      "target_seed": 0
+    },
+    "drawn_U_mean_inside_rows": 0.49963960337883584,
+    "feasible_subjects_per_anchor": {
+      "median": 632.0,
+      "p10": 226.0
+    },
+    "frac_inside_anchor_window": 0.9837399674692692,
+    "frac_inside_rows_bracketed": 0.8822707516731995,
+    "frac_inside_rows_unconstrained_fallback": 0.01798522784843879,
+    "frac_inside_when_intended_inside": 0.9837399674692692,
+    "frac_inside_when_intended_outside": null,
+    "frac_outside_intended": 0.0,
+    "frac_virtual_window": 0.07692421292547313,
+    "lookback_days_quantiles": {
+      "0.1": 1.2472222222222222,
+      "0.25": 5.711805555555555,
+      "0.5": 36.09375,
+      "0.75": 151.11041666666665,
+      "0.9": 435.56791666666663
+    },
+    "mean_abs_position_minus_U": 0.07652430940415532,
+    "multiplier_mode": {
+      "S": 0.019939366174320978,
+      "derived_anchor_share": 0.0813801329678447,
+      "m": 5.0,
+      "mS": 0.09969683087160489,
+      "n_band_codes_with_q0": 5965,
+      "r": 0.01,
+      "realized_aggregate_m": 4.993928101941365,
+      "realized_anchor_share": 0.0812566,
+      "realized_m_per_code": {
+        "median": 4.985392369839381,
+        "p10": 4.755532394424396,
+        "p90": 5.160360450673501
+      },
+      "share_codes_below_0.9m": 0.057837384744341996
+    },
+    "n_anchor_rows_drawn": 406480,
+    "n_anchored_ok": 406283,
+    "n_anchors_placed": 406480,
+    "n_anchors_unplaced_caps": 0,
+    "n_band_codes": 5966,
+    "n_codes_with_eligible_occurrences": 13842,
+    "n_contexts": 5000000,
+    "n_control_codes": 0,
+    "n_eligible_subjects": 142171,
+    "n_fallback_to_reference": 197,
+    "n_inside_subject_redraws": 482190,
+    "n_target_codes": 5966,
+    "n_targets_at_cap": 0,
+    "pred_times_per_subject": {
+      "anchored_rows_mean": 2209.748116460694,
+      "anchored_rows_median": 1175.0,
+      "eligible_subjects_mean": 521.5792109501938,
+      "eligible_subjects_median": 219.0
+    },
+    "realized_anchor_rate": 0.0812566,
+    "realized_position_deciles": [
+      50180,
+      36512,
+      34691,
+      33897,
+      33710,
+      33833,
+      34211,
+      34784,
+      36247,
+      40867
+    ],
+    "realized_position_mean": 0.4879189066524051,
+    "seconds": 238.7,
+    "slot_histogram": {
+      "-1": 31253,
+      "0": 75222,
+      "1": 75201,
+      "2": 74514,
+      "3": 74966,
+      "4": 75127
+    },
+    "subject_only": false,
+    "subjects_from": null
+  },
+  "table7": {
+    "cohort_dir": "eval_table7_in_icu",
+    "mean_auroc": 0.8390575019679348,
+    "paper_mean_auroc": 0.8489210526315791,
+    "n_tasks": 38,
+    "baseline_mean_auroc": 0.8422315760151555,
+    "mean_delta": -0.0031740740472209032,
+    "n_better": 12,
+    "n_worse": 26
+  },
+  "panel": {
+    "n_evaluable_tasks": 67526,
+    "by_band": [
+      {
+        "band": "<100",
+        "tasks": 886,
+        "auroc": 0.9200115774375278,
+        "prec_top5": 0.001377405337080134,
+        "base_auroc": 0.9252983340280516,
+        "d_auroc": -0.005286756590523769,
+        "d_prec_top5": -3.389226133646595e-05
+      },
+      {
+        "band": "100-500",
+        "tasks": 8696,
+        "auroc": 0.9401408991376162,
+        "prec_top5": 0.007260173951187526,
+        "base_auroc": 0.9426358843577222,
+        "d_auroc": -0.002494985220106078,
+        "d_prec_top5": -9.476638417066665e-05
+      },
+      {
+        "band": "500-2k",
+        "tasks": 22531,
+        "auroc": 0.9449340144859694,
+        "prec_top5": 0.03504826509341598,
+        "base_auroc": 0.9471308273257115,
+        "d_auroc": -0.0021968128397414684,
+        "d_prec_top5": -0.000525782261081925
+      },
+      {
+        "band": "2k-10k",
+        "tasks": 22980,
+        "auroc": 0.9345344806438275,
+        "prec_top5": 0.11123341987446084,
+        "base_auroc": 0.9371979497633095,
+        "d_auroc": -0.0026634691194821493,
+        "d_prec_top5": -0.0017557033223420566
+      },
+      {
+        "band": ">=10k",
+        "tasks": 12433,
+        "auroc": 0.8983520047072735,
+        "prec_top5": 0.4286429061690318,
+        "base_auroc": 0.9007711653307833,
+        "d_auroc": -0.0024191606235095084,
+        "d_prec_top5": -0.003966600046724372
+      }
+    ],
+    "by_band_horizon": [
+      {
+        "band": "<100",
+        "horizon_days": 1.0,
+        "tasks": 74,
+        "auroc": 0.9516145902031706,
+        "prec_top5": 0.001135123372394889,
+        "base_auroc": 0.9493896871238555,
+        "d_auroc": 0.0022249030793148536,
+        "d_prec_top5": -9.525751369634218e-06
+      },
+      {
+        "band": "<100",
+        "horizon_days": 7.0,
+        "tasks": 160,
+        "auroc": 0.926969845548148,
+        "prec_top5": 0.0011904433277880539,
+        "base_auroc": 0.931753871727372,
+        "d_auroc": -0.004784026179224578,
+        "d_prec_top5": -2.168422754582723e-05
+      },
+      {
+        "band": "<100",
+        "horizon_days": 30.0,
+        "tasks": 195,
+        "auroc": 0.9173476312505308,
+        "prec_top5": 0.0013437018966015975,
+        "base_auroc": 0.9222119218033523,
+        "d_auroc": -0.004864290552821584,
+        "d_prec_top5": -3.1132802154904545e-05
+      },
+      {
+        "band": "<100",
+        "horizon_days": 90.0,
+        "tasks": 218,
+        "auroc": 0.9168741437891027,
+        "prec_top5": 0.0013886077034649272,
+        "base_auroc": 0.9237302399968257,
+        "d_auroc": -0.006856096207723076,
+        "d_prec_top5": -3.184603490362284e-05
+      },
+      {
+        "band": "<100",
+        "horizon_days": 365.0,
+        "tasks": 239,
+        "auroc": 0.9106035615357051,
+        "prec_top5": 0.0015948649265984211,
+        "base_auroc": 0.917465901901034,
+        "d_auroc": -0.006862340365328814,
+        "d_prec_top5": -5.372732010973798e-05
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 1.0,
+        "tasks": 1569,
+        "auroc": 0.9586802713639534,
+        "prec_top5": 0.0032745666156691073,
+        "base_auroc": 0.9603216663326084,
+        "d_auroc": -0.001641394968656207,
+        "d_prec_top5": -2.4401097037180878e-05
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 7.0,
+        "tasks": 1742,
+        "auroc": 0.9480440738211251,
+        "prec_top5": 0.006222159096119561,
+        "base_auroc": 0.9497580508308086,
+        "d_auroc": -0.0017139770096841573,
+        "d_prec_top5": -4.995560865665942e-05
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 30.0,
+        "tasks": 1785,
+        "auroc": 0.9402019908637721,
+        "prec_top5": 0.0078946306480644,
+        "base_auroc": 0.9419758421209088,
+        "d_auroc": -0.001773851257136702,
+        "d_prec_top5": -6.859368954906914e-05
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 90.0,
+        "tasks": 1797,
+        "auroc": 0.9346376294699994,
+        "prec_top5": 0.008657941116556081,
+        "base_auroc": 0.9376600621640125,
+        "d_auroc": -0.0030224326940124662,
+        "d_prec_top5": -0.00013017017536807145
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 365.0,
+        "tasks": 1803,
+        "auroc": 0.9217963187381292,
+        "prec_top5": 0.009710172280008542,
+        "base_auroc": 0.925976939244075,
+        "d_auroc": -0.004180620505946561,
+        "d_prec_top5": -0.00018991954755150694
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 1.0,
+        "tasks": 4500,
+        "auroc": 0.9603867450962789,
+        "prec_top5": 0.015381134624230198,
+        "base_auroc": 0.9622158723985368,
+        "d_auroc": -0.0018291273022572499,
+        "d_prec_top5": -0.00018139251643670276
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 7.0,
+        "tasks": 4507,
+        "auroc": 0.9504687720406743,
+        "prec_top5": 0.031702855965125815,
+        "base_auroc": 0.9522701154623059,
+        "d_auroc": -0.0018013434216320311,
+        "d_prec_top5": -0.00035923817229058697
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 30.0,
+        "tasks": 4508,
+        "auroc": 0.944230289361563,
+        "prec_top5": 0.03916567033623187,
+        "base_auroc": 0.9462277883367232,
+        "d_auroc": -0.001997498975158631,
+        "d_prec_top5": -0.0005101857757820702
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 90.0,
+        "tasks": 4508,
+        "auroc": 0.9393868198201368,
+        "prec_top5": 0.042457369840106,
+        "base_auroc": 0.9416128771319877,
+        "d_auroc": -0.002226057311849041,
+        "d_prec_top5": -0.0006472359397628157
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 365.0,
+        "tasks": 4508,
+        "auroc": 0.9302260966441203,
+        "prec_top5": 0.046498650856469925,
+        "base_auroc": 0.9333553936026243,
+        "d_auroc": -0.003129296958502939,
+        "d_prec_top5": -0.0009302107950935377
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 1.0,
+        "tasks": 4596,
+        "auroc": 0.9514379084765134,
+        "prec_top5": 0.05958307518288464,
+        "base_auroc": 0.9538335406854216,
+        "d_auroc": -0.0023956322089086638,
+        "d_prec_top5": -0.0006741080089862665
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 7.0,
+        "tasks": 4596,
+        "auroc": 0.9410977426534259,
+        "prec_top5": 0.1048061586722501,
+        "base_auroc": 0.9431160594657403,
+        "d_auroc": -0.002018316812314152,
+        "d_prec_top5": -0.0012777044606563097
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 30.0,
+        "tasks": 4596,
+        "auroc": 0.9339898249208941,
+        "prec_top5": 0.12268025384647095,
+        "base_auroc": 0.9364180913025405,
+        "d_auroc": -0.0024282663816472755,
+        "d_prec_top5": -0.0016954220885847854
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 90.0,
+        "tasks": 4596,
+        "auroc": 0.9281458817652963,
+        "prec_top5": 0.1299969552317083,
+        "base_auroc": 0.9308776206827063,
+        "d_auroc": -0.002731738917409657,
+        "d_prec_top5": -0.002147107035784556
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 365.0,
+        "tasks": 4596,
+        "auroc": 0.9180010454030078,
+        "prec_top5": 0.13910065643899017,
+        "base_auroc": 0.9217444366801395,
+        "d_auroc": -0.0037433912771309974,
+        "d_prec_top5": -0.002984175017698365
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 1.0,
+        "tasks": 2482,
+        "auroc": 0.9190315106367334,
+        "prec_top5": 0.29839884708407194,
+        "base_auroc": 0.9208246336446523,
+        "d_auroc": -0.0017931230079191113,
+        "d_prec_top5": -0.0020984225485516064
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 7.0,
+        "tasks": 2485,
+        "auroc": 0.909711938231342,
+        "prec_top5": 0.41597734940314657,
+        "base_auroc": 0.9111868270363326,
+        "d_auroc": -0.0014748888049904135,
+        "d_prec_top5": -0.002750829746235451
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 30.0,
+        "tasks": 2487,
+        "auroc": 0.8990256499899181,
+        "prec_top5": 0.4546401574858157,
+        "base_auroc": 0.9011817212420364,
+        "d_auroc": -0.002156071252118283,
+        "d_prec_top5": -0.003353958755476026
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 90.0,
+        "tasks": 2489,
+        "auroc": 0.8890872911720729,
+        "prec_top5": 0.47452333769550165,
+        "base_auroc": 0.8917757006499737,
+        "d_auroc": -0.002688409477900978,
+        "d_prec_top5": -0.004512031224117519
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 365.0,
+        "tasks": 2490,
+        "auroc": 0.8749899756498226,
+        "prec_top5": 0.4992806993890598,
+        "base_auroc": 0.8789691698873834,
+        "d_auroc": -0.00397919423755968,
+        "d_prec_top5": -0.007108795403343998
+      }
+    ],
+    "by_group": [
+      {
+        "group": "other",
+        "band": "<100",
+        "tasks": 4,
+        "auroc": 0.7818131421643042,
+        "prec_top5": 0.0,
+        "base_auroc": 0.828426071668185,
+        "d_auroc": -0.04661292950388077,
+        "d_prec_top5": 0.0
+      },
+      {
+        "group": "other",
+        "band": "500-2k",
+        "tasks": 4550,
+        "auroc": 0.9570146970999174,
+        "prec_top5": 0.062781830867641,
+        "base_auroc": 0.9592168303216397,
+        "d_auroc": -0.0022021332217226426,
+        "d_prec_top5": -0.0009327061956558372
+      },
+      {
+        "group": "other",
+        "band": "2k-10k",
+        "tasks": 22470,
+        "auroc": 0.9353018439472793,
+        "prec_top5": 0.11340580358924456,
+        "base_auroc": 0.9379477496951594,
+        "d_auroc": -0.0026459057478800682,
+        "d_prec_top5": -0.0017858503631547255
+      },
+      {
+        "group": "other",
+        "band": ">=10k",
+        "tasks": 12433,
+        "auroc": 0.8983520047072735,
+        "prec_top5": 0.4286429061690318,
+        "base_auroc": 0.9007711653307833,
+        "d_auroc": -0.0024191606235095084,
+        "d_prec_top5": -0.003966600046724372
+      },
+      {
+        "group": "target",
+        "band": "<100",
+        "tasks": 882,
+        "auroc": 0.9206383277108757,
+        "prec_top5": 0.0013836520733027196,
+        "base_auroc": 0.9257376640160782,
+        "d_auroc": -0.005099336305202422,
+        "d_prec_top5": -3.404596773708484e-05
+      },
+      {
+        "group": "target",
+        "band": "100-500",
+        "tasks": 8696,
+        "auroc": 0.9401408991376162,
+        "prec_top5": 0.007260173951187526,
+        "base_auroc": 0.9426358843577222,
+        "d_auroc": -0.002494985220106078,
+        "d_prec_top5": -9.476638417066667e-05
+      },
+      {
+        "group": "target",
+        "band": "500-2k",
+        "tasks": 17981,
+        "auroc": 0.9418770595950593,
+        "prec_top5": 0.028030428250486013,
+        "base_auroc": 0.9440725261393773,
+        "d_auroc": -0.0021954665443177225,
+        "d_prec_top5": -0.00042281224260067816
+      },
+      {
+        "group": "target",
+        "band": "2k-10k",
+        "tasks": 510,
+        "auroc": 0.9007253562740891,
+        "prec_top5": 0.01552074914663532,
+        "base_auroc": 0.9041626468835688,
+        "d_auroc": -0.003437290609479688,
+        "d_prec_top5": -0.00042746017124272107
+      }
+    ],
+    "did_target_minus_control": {
+      "d_auroc_target": -0.002402070192719463,
+      "d_auroc_control": NaN,
+      "did": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ],
+      "n_target_tasks": 28069,
+      "n_control_tasks": 0
+    },
+    "common_codes_d_auroc": -0.0024191606235095067
+  },
+  "panel_by_step": [
+    {
+      "step": 10416,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8747564308651031
+    },
+    {
+      "step": 10416,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.8982241920393629
+    },
+    {
+      "step": 10416,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9123515757623207
+    },
+    {
+      "step": 10416,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9380896376409502
+    },
+    {
+      "step": 10416,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.930302693994393
+    },
+    {
+      "step": 10416,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8652196345058089
+    },
+    {
+      "step": 10416,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9217147555055516
+    },
+    {
+      "step": 20832,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9295467467631389
+    },
+    {
+      "step": 20832,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8743635910924649
+    },
+    {
+      "step": 20832,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9456641024213938
+    },
+    {
+      "step": 20832,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9207164665121894
+    },
+    {
+      "step": 20832,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.9049574918646209
+    },
+    {
+      "step": 20832,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8821778114282829
+    },
+    {
+      "step": 20832,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9351666368470748
+    },
+    {
+      "step": 31248,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9411268873431101
+    },
+    {
+      "step": 31248,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9261008604154898
+    },
+    {
+      "step": 31248,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.935889633001398
+    },
+    {
+      "step": 31248,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9497418736157368
+    },
+    {
+      "step": 31248,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8854835552314566
+    },
+    {
+      "step": 31248,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8867257962606178
+    },
+    {
+      "step": 31248,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.9182093745662588
+    },
+    {
+      "step": 41664,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9284848486395612
+    },
+    {
+      "step": 41664,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9382539723771508
+    },
+    {
+      "step": 41664,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8828000305568838
+    },
+    {
+      "step": 41664,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.9160740354533118
+    },
+    {
+      "step": 41664,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9518472821648725
+    },
+    {
+      "step": 41664,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8895117742287055
+    },
+    {
+      "step": 41664,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9415295089272657
+    },
+    {
+      "step": 52080,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8918700947674728
+    },
+    {
+      "step": 52080,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9531587247914314
+    },
+    {
+      "step": 52080,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9302937725584125
+    },
+    {
+      "step": 52080,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9397574625861271
+    },
+    {
+      "step": 52080,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9437152875436767
+    },
+    {
+      "step": 52080,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.9199445463015015
+    },
+    {
+      "step": 52080,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8912433023919833
+    },
+    {
+      "step": 62496,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9441010716070154
+    },
+    {
+      "step": 62496,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9312528800982159
+    },
+    {
+      "step": 62496,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8927148245104858
+    },
+    {
+      "step": 62496,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9413237904567542
+    },
+    {
+      "step": 62496,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9539661683543045
+    },
+    {
+      "step": 62496,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.9263731634918982
+    },
+    {
+      "step": 62496,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8917367542978989
+    },
+    {
+      "step": 72912,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8953099808305255
+    },
+    {
+      "step": 72912,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9426013092633565
+    },
+    {
+      "step": 72912,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.920022154170609
+    },
+    {
+      "step": 72912,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9457868552106338
+    },
+    {
+      "step": 72912,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.892800760718531
+    },
+    {
+      "step": 72912,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9552478973418791
+    },
+    {
+      "step": 72912,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9329356699067141
+    },
+    {
+      "step": 83328,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8949506000112155
+    },
+    {
+      "step": 83328,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8963340759571456
+    },
+    {
+      "step": 83328,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9439851402333992
+    },
+    {
+      "step": 83328,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9341084237622688
+    },
+    {
+      "step": 83328,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.9274046129959567
+    },
+    {
+      "step": 83328,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9563377616093393
+    },
+    {
+      "step": 83328,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9467203317662096
+    },
+    {
+      "step": 93744,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.926097007197082
+    },
+    {
+      "step": 93744,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8970743391003511
+    },
+    {
+      "step": 93744,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9565333108132134
+    },
+    {
+      "step": 93744,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9346305992209603
+    },
+    {
+      "step": 93744,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.944333724510834
+    },
+    {
+      "step": 93744,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9469366065893984
+    },
+    {
+      "step": 93744,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8948440935803631
+    },
+    {
+      "step": 104160,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9443425302828743
+    },
+    {
+      "step": 104160,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9566213026552653
+    },
+    {
+      "step": 104160,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9346512860870094
+    },
+    {
+      "step": 104160,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8955208423602433
+    },
+    {
+      "step": 104160,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.9469411332481222
+    },
+    {
+      "step": 104160,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.9269135531753736
+    },
+    {
+      "step": 104160,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8970853529949078
+    },
+    {
+      "step": 104164,
+      "group": "other",
+      "band": "2k-10k",
+      "auroc": 0.9346512861590794
+    },
+    {
+      "step": 104164,
+      "group": "other",
+      "band": ">=10k",
+      "auroc": 0.8970853552459566
+    },
+    {
+      "step": 104164,
+      "group": "target",
+      "band": "500-2k",
+      "auroc": 0.9443425305690126
+    },
+    {
+      "step": 104164,
+      "group": "target",
+      "band": "100-500",
+      "auroc": 0.946941119450574
+    },
+    {
+      "step": 104164,
+      "group": "other",
+      "band": "500-2k",
+      "auroc": 0.9566213031206028
+    },
+    {
+      "step": 104164,
+      "group": "target",
+      "band": "2k-10k",
+      "auroc": 0.8955208425997151
+    },
+    {
+      "step": 104164,
+      "group": "target",
+      "band": "<100",
+      "auroc": 0.9269135531753736
+    }
+  ],
+  "figures": [
+    "training_curves.png",
+    "table7_delta_auroc.png",
+    "panel_delta_auroc_by_band.png",
+    "panel_delta_auroc_by_horizon.png",
+    "panel_auroc_by_step.png"
+  ]
+}

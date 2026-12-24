@@ -1,0 +1,63 @@
+{
+  "labels_dir": "/home/omerdw/final_project/data/v3.1/grid/REF_N1M/train",
+  "n_shards": 292,
+  "n_contexts": 1000000,
+  "num_bounds": 5,
+  "context_sampling": {
+    "strategies": []
+  },
+  "window_type_share": {
+    "finite_le7d": 0.1036912,
+    "finite_7_90d": 0.136192,
+    "finite_gt90d": 0.160282,
+    "event_end": 0.3998192,
+    "event_start": 0.2000156
+  },
+  "frac_empty_windows": 0.382084,
+  "mean_positives_per_window": 187.5082304,
+  "exposure_contexts_per_subject": {
+    "n_subjects": 142062,
+    "mean": 7.039180076304712,
+    "p50": 7.0,
+    "p99": 14.0,
+    "max": 19
+  },
+  "median_pos_windows_by_band": {
+    "100-500": {
+      "finite_le7d": 59.0,
+      "finite_7_90d": 173.0,
+      "finite_gt90d": 370.0,
+      "event_end": 1225.0,
+      "event_start": 46.0,
+      "all": 1950.0,
+      "n_codes": 1809
+    },
+    "500-2000": {
+      "finite_le7d": 401.0,
+      "finite_7_90d": 1041.0,
+      "finite_gt90d": 1864.0,
+      "event_end": 5815.5,
+      "event_start": 209.0,
+      "all": 9331.0,
+      "n_codes": 4508
+    },
+    "2000-10000": {
+      "finite_le7d": 1283.5,
+      "finite_7_90d": 3132.5,
+      "finite_gt90d": 5785.5,
+      "event_end": 17700.0,
+      "event_start": 687.5,
+      "all": 28863.0,
+      "n_codes": 4598
+    },
+    "10000-inf": {
+      "finite_le7d": 9131.5,
+      "finite_7_90d": 19947.5,
+      "finite_gt90d": 33771.5,
+      "event_end": 100186.0,
+      "event_start": 4148.0,
+      "all": 168997.0,
+      "n_codes": 2498
+    }
+  }
+}

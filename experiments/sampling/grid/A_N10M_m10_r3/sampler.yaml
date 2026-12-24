@@ -1,0 +1,14 @@
+# Method A grid: N = 10M, m = x10, r = 3%
+num_training_examples: 10000000
+seed: 1
+strategies:
+  - name: anchoring
+    multiplier: 10
+    q0_path: /home/omerdw/final_project/data/v3.1/reference_q0.parquet
+    band_max_prevalence: 0.03
+    band_min_subjects: 1
+    max_per_subject: 1.0e9
+    p_outside: 0.0
+    bracket_position: true
+    exclude_prefixes: [TIMELINE, MEDS_BIRTH]
+plugins: []

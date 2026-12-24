@@ -1,0 +1,10 @@
+{
+  "contexts_per_subject": {
+    "max": 20,
+    "mean": 7.040220781323702,
+    "p99": 14.0
+  },
+  "distinct_subjects": 142041,
+  "n_contexts": 1000000,
+  "strategies": []
+}

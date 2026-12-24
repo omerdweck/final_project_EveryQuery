@@ -1,0 +1,5 @@
+# Reference sampler, N = 10M, sampling seed 1
+num_training_examples: 10000000
+seed: 1
+strategies: []
+plugins: []
