@@ -1,0 +1,142 @@
+{
+  "id": "01_grouped_timeshap",
+  "kind": "explainability",
+  "title": "Explainability method 1: grouped TimeSHAP (REF_N10M)",
+  "run_dir": "/home/omerdw/final_project/data/v3.1/results/grid_REF_N10M/2026-12-16/20-23-46",
+  "generated": "2026-12-21T14:49:05",
+  "run": {
+    "n_contexts": 3926,
+    "n_positive": 1931,
+    "n_codes": 20,
+    "n_coalitions": 32768,
+    "feature_level": "fine",
+    "gpu_hours": 14.557661913205843,
+    "efficiency_err_median": 1.9073486328125e-06,
+    "efficiency_err_max": 0.038542747497558594,
+    "players_median": {
+      "event": 14.0,
+      "feature": 80.0,
+      "cell": 9.0
+    }
+  },
+  "validation": {
+    "deletion": {
+      "n_contexts": 500,
+      "auc_drop_attribution": 1.4676992170847953,
+      "auc_drop_random": 0.3431651552692521,
+      "share_better_than_random": 0.992
+    },
+    "randomization": [
+      {
+        "stage": "trained",
+        "spearman": 0.993026705794194,
+        "top5_overlap": 0.976,
+        "n": 100
+      },
+      {
+        "stage": "layers 5-5 random",
+        "spearman": 0.702373624279297,
+        "top5_overlap": 0.774,
+        "n": 100
+      },
+      {
+        "stage": "layers 4-5 random",
+        "spearman": 0.5433373931231582,
+        "top5_overlap": 0.706,
+        "n": 100
+      },
+      {
+        "stage": "layers 3-5 random",
+        "spearman": 0.39878575576059117,
+        "top5_overlap": 0.672,
+        "n": 100
+      },
+      {
+        "stage": "layers 2-5 random",
+        "spearman": 0.39725472126956723,
+        "top5_overlap": 0.6679999999999999,
+        "n": 100
+      },
+      {
+        "stage": "layers 1-5 random",
+        "spearman": 0.37280558135023184,
+        "top5_overlap": 0.648,
+        "n": 100
+      },
+      {
+        "stage": "layers 0-5 random",
+        "spearman": -0.05165442307790624,
+        "top5_overlap": 0.536,
+        "n": 100
+      }
+    ]
+  },
+  "model_seed_agreement": {
+    "event": {
+      "spearman": 0.5758997266258806,
+      "top5_overlap": 0.6066807313642756,
+      "n_contexts": 2844
+    },
+    "feature": {
+      "spearman": 0.5626146191826664,
+      "top5_overlap": 0.49154355578196635,
+      "n_contexts": 3926
+    }
+  },
+  "share_last_24h": [
+    {
+      "group": "common",
+      "strength": "strong",
+      "last_24h": 0.7111838497215014
+    },
+    {
+      "group": "common",
+      "strength": "weak",
+      "last_24h": 0.6733320591640343
+    },
+    {
+      "group": "rare",
+      "strength": "strong",
+      "last_24h": 0.6619021995866046
+    },
+    {
+      "group": "rare",
+      "strength": "weak",
+      "last_24h": 0.6500126196535247
+    }
+  ],
+  "self_reference": [
+    {
+      "group": "common",
+      "strength": "strong",
+      "n_pos": 499,
+      "own_group_in_history": 0.23246492985971945,
+      "own_group_is_top1": 0.052104208416833664,
+      "own_group_mean_phi": 0.6910864827704841
+    },
+    {
+      "group": "common",
+      "strength": "weak",
+      "n_pos": 500,
+      "own_group_in_history": 0.288,
+      "own_group_is_top1": 0.02,
+      "own_group_mean_phi": 0.1423065731457124
+    },
+    {
+      "group": "rare",
+      "strength": "strong",
+      "n_pos": 467,
+      "own_group_in_history": 0.18201284796573874,
+      "own_group_is_top1": 0.03640256959314775,
+      "own_group_mean_phi": 0.6261657500420423
+    },
+    {
+      "group": "rare",
+      "strength": "weak",
+      "n_pos": 465,
+      "own_group_in_history": 0.24301075268817204,
+      "own_group_is_top1": 0.14408602150537633,
+      "own_group_mean_phi": 1.3934558695923966
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+id: 01_grouped_timeshap
+kind: explainability
+title: "Method 1: grouped TimeSHAP on EQ-multitask (pilot on REF_N10M)"
+description: |
+  Shapley values of clinical groups of history events (time units, clinical feature groups, cells)
+  for the logit of every target code, estimated with KernelSHAP over length-preserving (rope-time)
+  masking, with temporal-coalition pruning. Research plan sections 3.5, 6, 7.4 (H2) and 7.5.
+mimic_version: "3.1"
+run_dir: data/v3.1/results/grid_REF_N10M/2026-12-16/20-23-46
+explained_exp: experiments/sampling/grid/REF_N10M
+seed_control_run_dir: grid_REF_N10M_s2   # second training seed: within-arm baseline (H3)
+panel_dir: data/v3.1/eval_vocab_panel
+horizon_days: 30

@@ -1,0 +1,9 @@
+{
+  "run_exp": "/home/omerdw/final_project/experiments/sampling/grid/REF_N10M",
+  "panel": "/home/omerdw/final_project/data/v3.1/eval_vocab_panel/held_out",
+  "horizon_days": 30.0,
+  "per_code": 200,
+  "seed": 20261219,
+  "n_rows": 3934,
+  "n_subjects": 3447
+}

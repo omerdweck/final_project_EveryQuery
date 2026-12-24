@@ -1,0 +1,8 @@
+stage,spearman,top5_overlap
+trained,NaN,0.976
+layers 5-5 random,NaN,0.774
+layers 4-5 random,NaN,0.706
+layers 3-5 random,NaN,0.672
+layers 2-5 random,NaN,0.6679999999999999
+layers 1-5 random,NaN,0.648
+layers 0-5 random,NaN,0.536
