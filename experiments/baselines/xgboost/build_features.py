@@ -12,6 +12,9 @@ added as dense features.
 
 ``--max-events 256`` restricts the history to what EveryQuery sees: the last 256 timed events before the
 prediction time (time tokens excluded, as with ``strip_delta_tokens``); static codes and age are kept.
+``--keep-prefix DIAGNOSIS//`` (with ``--max-events``) changes which events fill the budget: every past event
+whose code starts with the prefix is kept, whatever its age, and the most recent other events fill the rest
+of the ``max_events``. If the kept-prefix events alone exceed the budget, the most recent of them are kept.
 
 Output: long format ``(ctx, feature, value)`` plus ``_contexts.parquet`` mapping ``ctx`` to the key.
 The feature vocabulary (which features become columns) is fitted on the train split in ``train_eval.py``.
@@ -31,7 +34,7 @@ DROP_PREFIXES = ("TIMELINE//DELTA",)
 
 
 def shard_features(args) -> pl.DataFrame:
-    fp, ctx, max_events = args
+    fp, ctx, max_events, keep_prefix = args
     ev = (
         pl.read_parquet(fp, columns=["subject_id", "time", "code"])
         .filter(pl.col("subject_id").is_in(ctx["subject_id"].unique().implode()))
@@ -43,7 +46,16 @@ def shard_features(args) -> pl.DataFrame:
     j = ev.join(ctx, on="subject_id", how="inner").filter(
         pl.col("time").is_null() | (pl.col("time") < pl.col("prediction_time"))
     )
-    if max_events:  # only the last max_events timed events before the prediction time (EveryQuery's input)
+    if max_events and keep_prefix:  # all past keep_prefix events + the most recent others, max_events in all
+        t = j.filter(pl.col("time").is_not_null()).with_columns(_keep=pl.col("code").str.starts_with(keep_prefix))
+        t = t.sort(["ctx", "time"], descending=[False, True])
+        kept = t.filter(pl.col("_keep")).filter(pl.int_range(pl.len()).over("ctx") < max_events)
+        budget = kept.group_by("ctx").len().rename({"len": "_n_kept"})
+        rest = (t.filter(~pl.col("_keep")).join(budget, on="ctx", how="left")
+                 .filter(pl.int_range(pl.len()).over("ctx") < max_events - pl.col("_n_kept").fill_null(0)))
+        j = pl.concat([j.filter(pl.col("time").is_null()),
+                       kept.drop("_keep"), rest.drop("_keep", "_n_kept")], how="vertical")
+    elif max_events:  # only the last max_events timed events before the prediction time (EveryQuery's input)
         j = pl.concat([
             j.filter(pl.col("time").is_null()),
             j.filter(pl.col("time").is_not_null()).sort(["ctx", "time"], descending=[False, True])
@@ -72,13 +84,15 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--max-events", type=int, default=0,
                     help="keep only the last N timed events before the prediction time (0 = all history)")
+    ap.add_argument("--keep-prefix", default="",
+                    help="with --max-events: always keep past events whose code starts with this (e.g. DIAGNOSIS//)")
     a = ap.parse_args()
     ctx = (pl.read_parquet(a.contexts, columns=["subject_id", "prediction_time"]).unique()
            .sort("subject_id", "prediction_time").with_row_index("ctx").with_columns(pl.col("ctx").cast(pl.Int64)))
     shards = sorted(a.events_dir.glob("*.parquet"))
     # spawn: forking after polars initialised its thread pool deadlocks the children
     with ProcessPoolExecutor(max_workers=a.workers, mp_context=multiprocessing.get_context("spawn")) as ex:
-        feats = pl.concat(list(ex.map(shard_features, [(fp, ctx, a.max_events) for fp in shards])), how="vertical")
+        feats = pl.concat(list(ex.map(shard_features, [(fp, ctx, a.max_events, a.keep_prefix) for fp in shards])), how="vertical")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     feats.write_parquet(a.out)
     ctx.write_parquet(a.out.with_name(a.out.stem + "_contexts.parquet"))

@@ -15,6 +15,7 @@
 #   (identical metric code) -> paired EQ-vs-XGB comparison (patient-clustered bootstrap) + TreeSHAP top features.
 #     sbatch --chdir=experiments/baselines/xgboost/logs xgb.sbatch
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 umask 077
 export MIMIC_VERSION=3.1
 source /home/omerdw/final_project/slurm/pipeline/common.sh

@@ -14,6 +14,7 @@
 # (the gap closes) from "weak because EveryQuery learned the task less well" (the gap stays).
 #   sbatch --chdir=experiments/baselines/xgboost/logs xgb_last256.sbatch      (after xgb.sbatch)
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 umask 077
 export MIMIC_VERSION=3.1
 source /home/omerdw/final_project/slurm/pipeline/common.sh
