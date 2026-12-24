@@ -10,6 +10,7 @@
 # Only the MIMIC-IV -> MEDS ETL environment (no torch), so step 1 can start while the
 # EveryQuery venv is still downloading. Shares the uv cache with setup_envs.sbatch (uv locks it).
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 export PATH="$HOME/.local/bin:$PATH"
 export UV_LINK_MODE=copy UV_HTTP_TIMEOUT=600
 

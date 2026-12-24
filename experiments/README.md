@@ -11,6 +11,7 @@ experiments/
 ├── sampling/
 │   └── 00_baseline/           ה־baseline של v3.1 (אומן ב־slurm/pipeline)
 ├── explainability/            שיטות ההסברתיות (אותו מבנה)
+├── analysis/                  ניתוחים של ריצות קיימות, בלי אימון (למשל 01_rarity_errors: ביצועים לפי נדירות)
 └── _archive/                  שיטות שמומשו לפני ההחלטה הסופית (לא פעילות)
 ```
 

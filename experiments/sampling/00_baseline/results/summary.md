@@ -1,6 +1,6 @@
 # Baseline: reference sampler (patient-uniform), MIMIC-IV v3.1
 
-`00_baseline` · generated 2026-11-26T13:49:32
+`00_baseline` · generated 2026-12-08T02:18:44
 
 EQ-multitask (EveryQuery commit 13d7df8) trained with the paper's Table 3 hyper-parameters on 5M
 training contexts from the reference sampler: subjects uniform, prediction times uniform, window
@@ -20,7 +20,17 @@ Tuning loss is measured on the natural tuning split; a re-sampled model's loss t
 
 ## Realized training distribution
 
-_pending_
+| prevalence band | ≤7d windows | 7–90d | >90d | to end of record | baseline ≤7d | baseline 7–90d |
+|---|---|---|---|---|---|---|
+| 100-500 | 292 | 868 | 1871 | 6123 | – | – |
+| 500-2000 | 1988 | 5162 | 9290 | 29011 | – | – |
+| 2000-10000 | 6386 | 15563 | 28842 | 88336 | – | – |
+| 10000-inf | 45402 | 99794 | 168393 | 499300 | – | – |
+
+(median positive windows per code, all codes of the band)
+
+- contexts per subject: mean 35.2, p99 50, max 67
+- positive codes per window (case-mix density): 187.3
 
 ## Table 7 (38 ICU tasks)
 
@@ -28,4 +38,13 @@ _pending_
 
 ## All-vocabulary panel (held-out, natural distribution)
 
-_pending_
+Tasks = (code, horizon) with ≥10 positives and negatives: 67,526.
+
+| band | tasks | AUROC | baseline | ΔAUROC | Δprec@5% |
+|---|---|---|---|---|---|
+| <100 | 886 | 0.9253 | – | – | – |
+| 100-500 | 8696 | 0.9426 | – | – | – |
+| 500-2k | 22531 | 0.9471 | – | – | – |
+| 2k-10k | 22980 | 0.9372 | – | – | – |
+| >=10k | 12433 | 0.9008 | – | – | – |
+

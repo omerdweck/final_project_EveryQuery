@@ -11,6 +11,7 @@
 # polars[rtcompat] adds a runtime that works on any x86-64 CPU, so jobs survive whichever node
 # SLURM picks. Installed into both venvs at each venv's own polars version.
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 export PATH="$HOME/.local/bin:$PATH" UV_LINK_MODE=copy UV_HTTP_TIMEOUT=600
 cd /home/omerdw/final_project
 echo "node=$(hostname) avx2=$(grep -m1 -ow avx2 /proc/cpuinfo || echo no)"

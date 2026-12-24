@@ -30,8 +30,10 @@ def load_run(exp_dir: Path) -> dict:
     root = data_root(run.get("mimic_version", "3.1"))
     rd = run.get("run_dir")
     if rd in (None, "", "latest") and run.get("exp_name"):
+        # Only runs whose training finished (best_model.ckpt is written after fit), so an eval that runs
+        # after a failed training (afterany dependency) finds nothing instead of a partial model.
         cands = sorted(p for p in (root / "results" / run["exp_name"]).glob("*/*")
-                       if (p / "best_model.ckpt").exists() or (p / "checkpoints").exists())
+                       if (p / "best_model.ckpt").exists())
         rd = str(cands[-1]) if cands else None
     elif rd:
         rd = str((PROJECT / rd).resolve()) if not Path(rd).is_absolute() else rd
@@ -44,7 +46,7 @@ def load_run(exp_dir: Path) -> dict:
 def main() -> None:
     run = load_run(Path(sys.argv[1]))
     if "--shell" in sys.argv:
-        for k in ("id", "exp_name", "mimic_version", "run_dir_resolved", "labels_dir_resolved", "baseline"):
+        for k in ("id", "exp_name", "mimic_version", "run_dir_resolved", "labels_dir_resolved", "baseline", "train_seed", "n_prompts"):
             v = run.get(k)
             print(f"export RUN_{k.upper()}={shlex.quote(str(v)) if v is not None else ''}")
     else:

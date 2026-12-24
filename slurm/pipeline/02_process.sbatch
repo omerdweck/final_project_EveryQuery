@@ -12,6 +12,7 @@
 # Steps 2+3: MEDS cohort -> tokenized events + tensorized cohort (decile-binned values,
 # codes seen in >= 1000 subjects), then the //-prefix ontology (decay 0.5, as in the paper).
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 umask 077
 source /home/omerdw/final_project/slurm/pipeline/common.sh
 

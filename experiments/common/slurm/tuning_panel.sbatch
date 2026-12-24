@@ -14,6 +14,7 @@
 #   sbatch --chdir=experiments/common/logs experiments/common/slurm/tuning_panel.sbatch
 # Score a run on it:  vocab_panel_score.py --run-dir RUN --panel-dir $V/eval_vocab_panel_tuning --split tuning --out ...
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 umask 077
 export MIMIC_VERSION=3.1
 source /home/omerdw/final_project/slurm/pipeline/common.sh

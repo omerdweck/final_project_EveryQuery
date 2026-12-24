@@ -3,7 +3,7 @@
 #SBATCH --partition=main
 #SBATCH --gpus=rtx_3090:1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=48G
+#SBATCH --mem-per-gpu=10G   # measured peak 6.0G (labels step) (memwatch, 2026-12-20)
 #SBATCH --time=0-12:00:00
 #SBATCH --output=/home/omerdw/final_project/slurm/logs/05_eval_%j.out
 #SBATCH --mail-user=omerdw@post.bgu.ac.il
@@ -15,6 +15,7 @@
 #     all     every ICU stay (the paper's n)          -> <model_run_dir>/eval_table7/
 #     in_icu  stays still ongoing at 24h              -> <model_run_dir>/eval_table7_in_icu/
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 umask 077
 source /home/omerdw/final_project/slurm/pipeline/common.sh
 

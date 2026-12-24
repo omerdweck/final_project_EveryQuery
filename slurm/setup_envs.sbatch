@@ -13,6 +13,7 @@
 #                                   MEDS-transforms pins cannot clash with EveryQuery's.
 # Safe to re-run: uv skips what is already installed.
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 export PATH="$HOME/.local/bin:$PATH"
 export UV_LINK_MODE=copy UV_HTTP_TIMEOUT=600
 

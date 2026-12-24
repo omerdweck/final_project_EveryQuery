@@ -4,7 +4,7 @@
   "kind": "sampling",
   "run_dir": "/home/omerdw/final_project/data/v3.1/results/baseline_paper/2026-11-17/12-56-32",
   "baseline": null,
-  "generated": "2026-11-26T13:49:32",
+  "generated": "2026-12-08T02:18:44",
   "training": {
     "best_tuning_loss": 0.042411770671606064,
     "best_step": 85935,
@@ -25,11 +25,286 @@
       "task_labels_dir": "/home/omerdw/final_project/data/v3.1/multitask_tasks"
     }
   },
+  "realized": {
+    "labels_dir": "/home/omerdw/final_project/data/v3.1/multitask_tasks/train",
+    "n_shards": 292,
+    "n_contexts": 5000000,
+    "num_bounds": 5,
+    "context_sampling": {
+      "policy": "patient_uniform"
+    },
+    "window_type_share": {
+      "finite_le7d": 0.1035428,
+      "finite_7_90d": 0.13608496,
+      "finite_gt90d": 0.160299,
+      "event_end": 0.40005768,
+      "event_start": 0.20001556
+    },
+    "frac_empty_windows": 0.3823072,
+    "mean_positives_per_window": 187.26616764,
+    "exposure_contexts_per_subject": {
+      "n_subjects": 142171,
+      "mean": 35.16891630501298,
+      "p50": 35.0,
+      "p99": 50.0,
+      "max": 67
+    },
+    "median_pos_windows_by_band": {
+      "100-500": {
+        "finite_le7d": 292.0,
+        "finite_7_90d": 868.0,
+        "finite_gt90d": 1871.0,
+        "event_end": 6123.0,
+        "event_start": 230.0,
+        "all": 9740.0,
+        "n_codes": 1809
+      },
+      "500-2000": {
+        "finite_le7d": 1988.0,
+        "finite_7_90d": 5162.0,
+        "finite_gt90d": 9290.5,
+        "event_end": 29011.0,
+        "event_start": 1042.0,
+        "all": 46406.0,
+        "n_codes": 4508
+      },
+      "2000-10000": {
+        "finite_le7d": 6385.5,
+        "finite_7_90d": 15563.0,
+        "finite_gt90d": 28842.0,
+        "event_end": 88335.5,
+        "event_start": 3397.0,
+        "all": 144177.5,
+        "n_codes": 4598
+      },
+      "10000-inf": {
+        "finite_le7d": 45401.5,
+        "finite_7_90d": 99794.0,
+        "finite_gt90d": 168393.0,
+        "event_end": 499300.0,
+        "event_start": 20544.0,
+        "all": 842876.5,
+        "n_codes": 2498
+      }
+    }
+  },
   "table7": {
     "cohort_dir": "eval_table7_in_icu",
     "mean_auroc": 0.8422315760151557,
     "paper_mean_auroc": 0.8489210526315791,
     "n_tasks": 38
+  },
+  "panel": {
+    "n_evaluable_tasks": 67526,
+    "by_band": [
+      {
+        "band": "<100",
+        "tasks": 886,
+        "auroc": 0.9252983340280515,
+        "prec_top5": 0.0014112975984166
+      },
+      {
+        "band": "100-500",
+        "tasks": 8696,
+        "auroc": 0.9426358843577228,
+        "prec_top5": 0.007354940335358192
+      },
+      {
+        "band": "500-2k",
+        "tasks": 22531,
+        "auroc": 0.947130827325713,
+        "prec_top5": 0.03557404735449792
+      },
+      {
+        "band": "2k-10k",
+        "tasks": 22980,
+        "auroc": 0.9371979497633101,
+        "prec_top5": 0.11298912319680286
+      },
+      {
+        "band": ">=10k",
+        "tasks": 12433,
+        "auroc": 0.9007711653307837,
+        "prec_top5": 0.43260950621575583
+      }
+    ],
+    "by_band_horizon": [
+      {
+        "band": "<100",
+        "horizon_days": 1.0,
+        "tasks": 74,
+        "auroc": 0.9493896871238555,
+        "prec_top5": 0.0011446491237645236
+      },
+      {
+        "band": "<100",
+        "horizon_days": 7.0,
+        "tasks": 160,
+        "auroc": 0.9317538717273722,
+        "prec_top5": 0.0012121275553338806
+      },
+      {
+        "band": "<100",
+        "horizon_days": 30.0,
+        "tasks": 195,
+        "auroc": 0.9222119218033523,
+        "prec_top5": 0.001374834698756502
+      },
+      {
+        "band": "<100",
+        "horizon_days": 90.0,
+        "tasks": 218,
+        "auroc": 0.9237302399968256,
+        "prec_top5": 0.0014204537383685502
+      },
+      {
+        "band": "<100",
+        "horizon_days": 365.0,
+        "tasks": 239,
+        "auroc": 0.9174659019010339,
+        "prec_top5": 0.0016485922467081597
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 1.0,
+        "tasks": 1569,
+        "auroc": 0.9603216663326093,
+        "prec_top5": 0.003298967712706283
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 7.0,
+        "tasks": 1742,
+        "auroc": 0.9497580508308086,
+        "prec_top5": 0.006272114704776215
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 30.0,
+        "tasks": 1785,
+        "auroc": 0.9419758421209088,
+        "prec_top5": 0.007963224337613465
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 90.0,
+        "tasks": 1797,
+        "auroc": 0.9376600621640143,
+        "prec_top5": 0.008788111291924146
+      },
+      {
+        "band": "100-500",
+        "horizon_days": 365.0,
+        "tasks": 1803,
+        "auroc": 0.9259769392440753,
+        "prec_top5": 0.009900091827560051
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 1.0,
+        "tasks": 4500,
+        "auroc": 0.9622158723985376,
+        "prec_top5": 0.015562527140666905
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 7.0,
+        "tasks": 4507,
+        "auroc": 0.9522701154623084,
+        "prec_top5": 0.03206209413741637
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 30.0,
+        "tasks": 4508,
+        "auroc": 0.9462277883367229,
+        "prec_top5": 0.039675856112013894
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 90.0,
+        "tasks": 4508,
+        "auroc": 0.941612877131988,
+        "prec_top5": 0.043104605779868896
+      },
+      {
+        "band": "500-2k",
+        "horizon_days": 365.0,
+        "tasks": 4508,
+        "auroc": 0.9333553936026249,
+        "prec_top5": 0.047428861651563486
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 1.0,
+        "tasks": 4596,
+        "auroc": 0.9538335406854226,
+        "prec_top5": 0.06025718319187077
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 7.0,
+        "tasks": 4596,
+        "auroc": 0.9431160594657415,
+        "prec_top5": 0.10608386313290624
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 30.0,
+        "tasks": 4596,
+        "auroc": 0.9364180913025408,
+        "prec_top5": 0.12437567593505602
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 90.0,
+        "tasks": 4596,
+        "auroc": 0.9308776206827063,
+        "prec_top5": 0.1321440622674928
+      },
+      {
+        "band": "2k-10k",
+        "horizon_days": 365.0,
+        "tasks": 4596,
+        "auroc": 0.9217444366801383,
+        "prec_top5": 0.14208483145668852
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 1.0,
+        "tasks": 2482,
+        "auroc": 0.9208246336446517,
+        "prec_top5": 0.3004972696326237
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 7.0,
+        "tasks": 2485,
+        "auroc": 0.9111868270363334,
+        "prec_top5": 0.4187281791493812
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 30.0,
+        "tasks": 2487,
+        "auroc": 0.9011817212420361,
+        "prec_top5": 0.45799411624129216
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 90.0,
+        "tasks": 2489,
+        "auroc": 0.891775700649974,
+        "prec_top5": 0.4790353689196189
+      },
+      {
+        "band": ">=10k",
+        "horizon_days": 365.0,
+        "tasks": 2490,
+        "auroc": 0.8789691698873837,
+        "prec_top5": 0.5063894947924031
+      }
+    ]
   },
   "figures": [
     "training_curves.png"

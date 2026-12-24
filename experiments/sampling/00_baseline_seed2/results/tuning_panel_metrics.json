@@ -1,0 +1,15 @@
+{
+  "run_dir": "/home/omerdw/final_project/data/v3.1/results/baseline_paper_seed2/2026-12-02/22-25-04",
+  "ckpt": "/home/omerdw/final_project/data/v3.1/results/baseline_paper_seed2/2026-12-02/22-25-04/best_model.ckpt",
+  "panel_dir": "/home/omerdw/final_project/data/v3.1/eval_vocab_panel_tuning",
+  "n_rows": 2000000,
+  "horizons": [
+    1,
+    7,
+    30,
+    90,
+    365
+  ],
+  "seconds": 797.3,
+  "delta": "None"
+}

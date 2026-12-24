@@ -1,0 +1,5 @@
+# Arm 0 (reference sampler), sampling seed 2 (plan run R0-4)
+num_training_examples: 5000000
+seed: 2
+strategies: []
+plugins: []

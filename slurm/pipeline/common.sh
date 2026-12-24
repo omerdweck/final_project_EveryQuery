@@ -23,5 +23,6 @@ if [[ "$MIMIC_VERSION" != "2.2" ]]; then
   export TRAINING_OUTPUT_DIR="$V/results"
 fi
 
-stage() { echo; echo "==== $(date '+%F %T') [$(hostname)] MIMIC v$MIMIC_VERSION: $*"; }
+source /home/omerdw/final_project/slurm/memwatch.sh
+stage() { echo; echo "==== $(date '+%F %T') [$(hostname)] MIMIC v$MIMIC_VERSION: $*"; memwatch_phase "$*"; }
 die()   { echo "CHECK FAILED: $*" >&2; exit 1; }

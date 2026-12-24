@@ -9,6 +9,7 @@
 #SBATCH --error=/home/%u/final_project/slurm/logs/train_%j.err
 
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 source /home/omerdw/final_project/EveryQuery/env.sh
 
 echo "host=$(hostname) job=$SLURM_JOB_ID gpu=${CUDA_VISIBLE_DEVICES:-none}"

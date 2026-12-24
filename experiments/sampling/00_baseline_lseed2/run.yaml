@@ -1,0 +1,11 @@
+id: 00_baseline_lseed2
+kind: sampling
+title: "Arm 0 (reference sampler), sampling seed 2 (plan run R0-4)"
+description: |
+  Reference sampler with sampling seed 2 (new training contexts); training seed 140799 as in 00_baseline, so the
+  difference to 00_baseline is sampling noise only. Step checkpoints give the Arm 0 learning curve.
+mimic_version: "3.1"
+exp_name: baseline_lseed2
+run_dir: latest
+labels_dir: data/v3.1/multitask_tasks_baseline_lseed2
+baseline: 00_baseline

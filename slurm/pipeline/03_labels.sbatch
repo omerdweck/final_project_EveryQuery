@@ -13,6 +13,7 @@
 # defaults are the paper's window distribution. Tuning only needs enough rows for validation
 # (limit_val_batches=100 x batch 96), so it gets 200k.
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 umask 077
 source /home/omerdw/final_project/slurm/pipeline/common.sh
 

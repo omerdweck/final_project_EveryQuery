@@ -13,6 +13,7 @@
 # The raw folder is never written to: the ETL reads a sibling input dir that symlinks hosp/ and
 # icu/ and holds the 9 public mimic-code concept maps the ETL joins against.
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 umask 077
 source /home/omerdw/final_project/slurm/pipeline/common.sh
 # The ETL runner spawns `MEDS_transform-stage` by name. env.sh put EveryQuery's venv first on PATH,

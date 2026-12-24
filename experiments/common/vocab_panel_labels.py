@@ -12,6 +12,10 @@ directory the multitask dataset reads as ``{out_dir}/{split}``.
 
     python vocab_panel_labels.py data_dir=$TOKENIZED_EVENTS_DIR out_dir=$V/eval_vocab_panel \
         query_codes=$TENSORIZED_COHORT_DIR split=held_out n_contexts=1000000
+
+``contexts_from=PANEL_DIR`` reuses the (patient, prediction time, horizon) rows of an existing panel instead of
+drawing new ones, to score models of two vocabularies on the same questions.  Every time must exist in this
+cohort; missing ones (at most ``max_missing``, a share) are dropped and counted in ``panel.json``.
 """
 
 from __future__ import annotations
@@ -19,6 +23,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+from pathlib import Path
 
 import numpy as np
 from omegaconf import OmegaConf
@@ -35,7 +40,23 @@ from every_query.utils.seeds import derive_seed
 
 logger = logging.getLogger("vocab_panel_labels")
 DEFAULTS = {"split": "held_out", "n_contexts": 2_000_000, "horizons": [1, 7, 30, 90, 365], "seed": 7,
-            "min_prediction_times_per_subject": 50, "max_workers": 8, "label_chunk_rows": 2000, "overwrite": False}
+            "min_prediction_times_per_subject": 50, "max_workers": 8, "label_chunk_rows": 2000, "overwrite": False,
+            "contexts_from": None, "max_missing": 0.001}
+
+
+def contexts_of_panel(panel_split_dir, art, split: str, horizons: list) -> tuple:
+    """``(contexts, horizon slot, missing)`` of an existing panel, with this cohort's prediction-time indices."""
+    import polars as pl
+
+    old = pl.concat([pl.read_parquet(f, columns=["subject_id", "prediction_time", "durations"])
+                     for f in sorted(panel_split_dir.glob("*.parquet"))])
+    old = old.with_columns(pl.col("prediction_time").cast(pl.Datetime("us")), h=pl.col("durations").list.get(0).cast(pl.Float64))
+    pts = pl.concat([pl.read_parquet(f, columns=["subject_id", "prediction_time_index", "time"]).with_columns(
+        pl.col("time").cast(pl.Datetime("us")), shard=pl.lit(f.stem))
+        for f in sorted((art / split / "_prediction_times").glob("*.parquet"))])
+    j = old.join(pts, left_on=["subject_id", "prediction_time"], right_on=["subject_id", "time"], how="inner", maintain_order="left")
+    slot = np.array([horizons.index(x) for x in j["h"].to_list()], dtype=np.int64)
+    return j.select("subject_id", "shard", "prediction_time_index"), slot, old.height - j.height
 
 
 def main() -> None:
@@ -58,6 +79,13 @@ def main() -> None:
     ctx = sample_patient_contexts(counts, n, cfg.min_prediction_times_per_subject,
                                   np.random.default_rng(derive_seed(cfg.seed, "contexts")))
     hz = np.arange(n) % K
+    missing = 0
+    if cfg.contexts_from:
+        ctx, hz, missing = contexts_of_panel(Path(str(cfg.contexts_from)) / cfg.split, art, cfg.split, [float(h) for h in H])
+        n = ctx.height
+        if missing > float(cfg.max_missing) * (n + missing):
+            raise SystemExit(f"{missing:,} of {n + missing:,} panel rows do not exist in this cohort")
+        logger.info("Contexts of %s: %s rows, %s missing here", cfg.contexts_from, f"{n:,}", f"{missing:,}")
     durations = np.stack([H[(hz + j) % K] for j in range(K)], axis=1).astype(np.float32)
     sample = smt.BoundarySample(
         durations=durations,
@@ -75,7 +103,8 @@ def main() -> None:
                                     "horizons_days": H.tolist(), "scored_window": 0}
     manifest = smt.write_manifest(out_root / cfg.split, manifest)
     smt.label_multitask_shards(cfg, path_to_data, out_root, art, manifest, n)
-    (art / "panel.json").write_text(json.dumps({**OmegaConf.to_container(cfg), "n_subjects": counts.height}, indent=2))
+    (art / "panel.json").write_text(json.dumps({**OmegaConf.to_container(cfg), "n_subjects": counts.height,
+                                             "n_contexts": n, "missing_contexts": missing}, indent=2))
     logger.info("Panel ready: %s contexts x %d horizons in %s", f"{n:,}", K, out_root / cfg.split)
 
 
