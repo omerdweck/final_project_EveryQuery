@@ -1,0 +1,22 @@
+{
+  "contexts_per_subject": {
+    "max": 193,
+    "mean": 140.67467574487242,
+    "p99": 169.0
+  },
+  "distinct_subjects": 35543,
+  "n_contexts": 5000000,
+  "patient_fraction": {
+    "fraction": 0.25,
+    "n_eligible_subjects": 142171,
+    "n_subjects": 35543,
+    "subset_seed": 0
+  },
+  "strategies": [
+    {
+      "fraction": 0.25,
+      "name": "patient_fraction",
+      "subset_seed": 0
+    }
+  ]
+}

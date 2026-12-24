@@ -1,0 +1,15 @@
+{
+  "run_dir": "/home/omerdw/final_project/data/v3.1/results/m1a_rho0.3_g-0.5_po0.1/2026-12-02/19-42-49",
+  "ckpt": "/home/omerdw/final_project/data/v3.1/results/m1a_rho0.3_g-0.5_po0.1/2026-12-02/19-42-49/best_model.ckpt",
+  "panel_dir": "/home/omerdw/final_project/data/v3.1/eval_vocab_panel",
+  "n_rows": 2000000,
+  "horizons": [
+    1,
+    7,
+    30,
+    90,
+    365
+  ],
+  "seconds": 746.3,
+  "delta": "/home/omerdw/final_project/experiments/sampling/01_method_a/results/prior_delta.parquet"
+}

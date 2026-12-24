@@ -1,0 +1,18 @@
+# Method A, rho 0.1 (plan run A3)
+num_training_examples: 5000000
+seed: 1
+strategies:
+  - name: anchoring
+    gamma: -0.5
+    p_outside: 0.1
+    band_min_subjects: 100
+    band_max_prevalence: 0.01
+    num_target_codes: 1000
+    target_seed: 0
+    n_strata: 10
+    max_per_subject: 10
+    max_inside_rounds: 5
+    bracket_position: true
+    rate: 0.1
+    exclude_prefixes: [TIMELINE, MEDS_BIRTH]
+plugins: []

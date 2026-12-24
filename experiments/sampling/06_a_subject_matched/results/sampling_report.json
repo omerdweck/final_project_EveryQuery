@@ -1,0 +1,137 @@
+{
+  "anchoring": {
+    "allocated_anchors_per_target": {
+      "max": 2460,
+      "median": 1380.0,
+      "min": 1000
+    },
+    "anchors_per_subject": {
+      "max": 1174,
+      "mean": 19.660711707336283,
+      "n_subjects": 76183,
+      "p99": 202.17999999999302
+    },
+    "anchors_per_subject_code": {
+      "max": 95,
+      "mean": 3.422701897347187,
+      "p99": 21.0
+    },
+    "band_max_subjects_effective": 1421.71,
+    "config": {
+      "band_max_prevalence": 0.01,
+      "band_max_subjects": 2000,
+      "band_min_subjects": 100,
+      "bracket_position": true,
+      "exclude_prefixes": [
+        "TIMELINE",
+        "MEDS_BIRTH"
+      ],
+      "extra": {},
+      "gamma": -0.5,
+      "max_anchors_per_subject": null,
+      "max_inside_rounds": 5,
+      "max_per_subject": 10,
+      "max_per_subject_code": null,
+      "n_strata": 10,
+      "num_target_codes": 1000,
+      "p_outside": 0.1,
+      "rate": 0.3,
+      "subject_only": true,
+      "subjects_from": "/home/omerdw/final_project/data/v3.1/multitask_tasks_m1a_r0.3_br_artifacts/train/_anchors.parquet",
+      "target_seed": 0
+    },
+    "drawn_U_mean_inside_rows": 0.5001430794757339,
+    "feasible_subjects_per_anchor": {
+      "median": 308.0,
+      "p10": 91.0
+    },
+    "frac_inside_anchor_window": 0.8869317449677062,
+    "frac_inside_rows_bracketed": 0.8905526007247064,
+    "frac_inside_rows_unconstrained_fallback": 0.016674198938834196,
+    "frac_inside_when_intended_inside": 0.9852437159137879,
+    "frac_inside_when_intended_outside": 0.0,
+    "frac_outside_intended": 0.09978441816794534,
+    "frac_virtual_window": 0.07773605766277744,
+    "lookback_days_quantiles": {
+      "0.1": 1.3680555555555556,
+      "0.25": 6.834027777777777,
+      "0.5": 42.696875,
+      "0.75": 173.9625,
+      "0.9": 525.590347222223
+    },
+    "mean_abs_position_minus_U": 0.07005020726991931,
+    "n_anchor_rows_drawn": 1498886,
+    "n_anchored_ok": 1497812,
+    "n_anchors_placed": 1498886,
+    "n_anchors_unplaced_caps": 0,
+    "n_band_codes": 5403,
+    "n_codes_with_eligible_occurrences": 13842,
+    "n_contexts": 5000000,
+    "n_control_codes": 4403,
+    "n_eligible_subjects": 142171,
+    "n_fallback_to_reference": 1074,
+    "n_inside_subject_redraws": 1536041,
+    "n_target_codes": 1000,
+    "n_targets_at_cap": 171,
+    "pred_times_per_subject": {
+      "anchored_rows_mean": 3060.1529090433246,
+      "anchored_rows_median": 1842.0,
+      "eligible_subjects_mean": 521.5792109501938,
+      "eligible_subjects_median": 219.0
+    },
+    "realized_anchor_rate": 0.2995624,
+    "realized_position_deciles": [
+      163433,
+      121591,
+      114377,
+      112816,
+      112804,
+      112896,
+      114513,
+      116526,
+      121270,
+      134962
+    ],
+    "realized_position_mean": 0.4893713347533766,
+    "seconds": 239.0,
+    "slot_histogram": {
+      "-1": 116434,
+      "0": 276698,
+      "1": 276731,
+      "2": 276327,
+      "3": 276068,
+      "4": 275554
+    },
+    "subject_only": true,
+    "subjects_from": "/home/omerdw/final_project/data/v3.1/multitask_tasks_m1a_r0.3_br_artifacts/train/_anchors.parquet"
+  },
+  "contexts_per_subject": {
+    "max": 1198,
+    "mean": 35.16891630501298,
+    "p99": 175.0
+  },
+  "distinct_subjects": 142171,
+  "n_contexts": 5000000,
+  "strategies": [
+    {
+      "band_max_prevalence": 0.01,
+      "band_min_subjects": 100,
+      "bracket_position": true,
+      "exclude_prefixes": [
+        "TIMELINE",
+        "MEDS_BIRTH"
+      ],
+      "gamma": -0.5,
+      "max_inside_rounds": 5,
+      "max_per_subject": 10,
+      "n_strata": 10,
+      "name": "anchoring",
+      "num_target_codes": 1000,
+      "p_outside": 0.1,
+      "rate": 0.3,
+      "subject_only": true,
+      "subjects_from": "/home/omerdw/final_project/data/v3.1/multitask_tasks_m1a_r0.3_br_artifacts/train/_anchors.parquet",
+      "target_seed": 0
+    }
+  ]
+}

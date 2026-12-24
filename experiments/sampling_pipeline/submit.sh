@@ -28,7 +28,9 @@ if [ "$FROM" = labels ] || [ "$FROM" = labels-only ]; then
   [ "$FROM" = labels-only ] && exit 0
 fi
 if [ "$FROM" = labels ] || [ "$FROM" = train ]; then
-  id=$(sub --job-name="${tag}_train" --output="$EXP/logs/train_%j.out" "$PIPE/04_train.sbatch" "$STEP_CKPT")
+  SEED=()
+  [ -n "${RUN_TRAIN_SEED:-}" ] && SEED=(seed="$RUN_TRAIN_SEED")   # run.yaml train_seed (default: config 140799)
+  id=$(sub --job-name="${tag}_train" --output="$EXP/logs/train_%j.out" "$PIPE/04_train.sbatch" "$STEP_CKPT" "${SEED[@]}")
   echo "train  -> job $id"; dep=(--dependency=afterok:"$id")
 fi
 id=$(sub --job-name="${tag}_eval" --output="$EXP/logs/eval_%j.out" "$HERE/slurm/eval.sbatch" "$EXP")

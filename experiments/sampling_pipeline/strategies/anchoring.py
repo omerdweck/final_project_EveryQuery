@@ -1,10 +1,13 @@
 """``anchoring``: rare-event-anchored contexts (review Method A, reference windows).
 
-params (all optional except rate): rate, gamma, band_min_subjects, band_max_subjects,
-num_target_codes, target_seed, n_strata, max_per_subject, exclude_prefixes.  See _anchoring_impl.py.
+params: rate, gamma (or multiplier + q0_path + band_max_prevalence: multiplier mode, research plan Section 6), band_min_subjects, band_max_subjects,
+num_target_codes, target_seed, n_strata, max_per_subject, max_per_subject_code,
+max_anchors_per_subject, bracket_position (default true), subject_only, exclude_prefixes.  See _anchoring_impl.py.
 """
 
 from __future__ import annotations
+
+import polars as pl
 
 from . import SamplerState, Strategy, register
 from ._anchoring_impl import AnchorConfig, apply_anchoring
@@ -14,7 +17,7 @@ from ._anchoring_impl import AnchorConfig, apply_anchoring
 class Anchoring(Strategy):
     def select(self, state: SamplerState) -> None:
         acfg = AnchorConfig.from_mapping(self.params)
-        if acfg.rate <= 0:
+        if acfg.rate <= 0 and acfg.multiplier is None:
             return
         cfg = state.cfg
         contexts, anchors, groups, summary = apply_anchoring(
@@ -27,6 +30,9 @@ class Anchoring(Strategy):
             allowed_subjects=state.allowed_subjects,
         )
         state.contexts = contexts
+        if acfg.subject_only:  # no event anchoring: keep the table, but no row claims an anchor bit
+            anchors = anchors.with_columns(
+                pl.when(pl.col("status") == "ok").then(pl.lit("subject_only")).otherwise(pl.col("status")).alias("status"))
         state.tables["anchors"] = anchors
         state.tables["code_groups"] = groups
         state.report[self.name] = summary

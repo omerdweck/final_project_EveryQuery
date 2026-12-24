@@ -1,0 +1,10 @@
+id: 05_a_r0.3_pc3
+kind: sampling
+title: "Method A, rho 0.3, at most 3 anchors per patient-code pair (plan run A4)"
+description: |
+  As 02_a_r0.3 with max_per_subject_code 3 (the per-code budget becomes 3 x its subjects).
+mimic_version: "3.1"
+exp_name: m1a_r0.3_br_pc3
+run_dir: latest
+labels_dir: data/v3.1/multitask_tasks_m1a_r0.3_br_pc3
+baseline: 00_baseline

@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import generate_labels as G  # noqa: E402
 import strategies as S  # noqa: E402
-from conftest import _cohort  # noqa: E402
+from conftest import CODES, _cohort  # noqa: E402
 from validate_labels import check_shard  # noqa: E402
 
 from every_query.generate_tasks import sample_multitask_sequences as smt  # noqa: E402
@@ -46,7 +46,7 @@ def _read(out: Path):
 def _valid(out: Path):
     idx = out.parent / f"{out.name}_artifacts" / "train" / "_index"
     for p in (out / "train").glob("*.parquet"):
-        assert check_shard((out / "train", idx, p.stem, 5))[1] == []
+        assert check_shard((out / "train", idx, p.stem, 5, CODES))[1] == []
 
 
 def test_registry_has_only_the_original_sampler():

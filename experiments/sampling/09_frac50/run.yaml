@@ -1,0 +1,10 @@
+id: 09_frac50
+kind: sampling
+title: "Data amount: Arm 0 on 50% of training patients (plan run D3)"
+description: |
+  Reference sampler on a nested 50% patient subset (subset_seed 0); same 5M contexts and steps (H2).
+mimic_version: "3.1"
+exp_name: frac50
+run_dir: latest
+labels_dir: data/v3.1/multitask_tasks_frac50
+baseline: 00_baseline

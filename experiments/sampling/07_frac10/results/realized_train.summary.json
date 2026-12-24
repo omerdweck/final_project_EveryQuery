@@ -1,0 +1,69 @@
+{
+  "labels_dir": "/home/omerdw/final_project/data/v3.1/multitask_tasks_frac10/train",
+  "n_shards": 292,
+  "n_contexts": 5000000,
+  "num_bounds": 5,
+  "context_sampling": {
+    "strategies": [
+      {
+        "fraction": 0.1,
+        "name": "patient_fraction",
+        "subset_seed": 0
+      }
+    ]
+  },
+  "window_type_share": {
+    "finite_le7d": 0.1035428,
+    "finite_7_90d": 0.13608496,
+    "finite_gt90d": 0.160299,
+    "event_end": 0.40005768,
+    "event_start": 0.20001556
+  },
+  "frac_empty_windows": 0.38262196,
+  "mean_positives_per_window": 186.954073,
+  "exposure_contexts_per_subject": {
+    "n_subjects": 14217,
+    "mean": 351.69163677287753,
+    "p50": 352.0,
+    "p99": 396.0,
+    "max": 428
+  },
+  "median_pos_windows_by_band": {
+    "100-500": {
+      "finite_le7d": 294.0,
+      "finite_7_90d": 871.0,
+      "finite_gt90d": 1834.0,
+      "event_end": 5993.0,
+      "event_start": 226.0,
+      "all": 9543.0,
+      "n_codes": 1809
+    },
+    "500-2000": {
+      "finite_le7d": 1945.0,
+      "finite_7_90d": 5055.0,
+      "finite_gt90d": 9125.5,
+      "event_end": 28544.0,
+      "event_start": 1030.5,
+      "all": 45859.0,
+      "n_codes": 4508
+    },
+    "2000-10000": {
+      "finite_le7d": 6261.5,
+      "finite_7_90d": 15398.0,
+      "finite_gt90d": 28814.0,
+      "event_end": 88343.5,
+      "event_start": 3368.0,
+      "all": 143221.5,
+      "n_codes": 4598
+    },
+    "10000-inf": {
+      "finite_le7d": 45615.5,
+      "finite_7_90d": 98224.0,
+      "finite_gt90d": 168741.5,
+      "event_end": 498256.5,
+      "event_start": 20570.5,
+      "all": 844423.0,
+      "n_codes": 2498
+    }
+  }
+}

@@ -1,0 +1,11 @@
+id: 02_a_r0.3
+kind: sampling
+title: "Method A, rho 0.3, uniform event position (plan run A1)"
+description: |
+  As 01_method_a (rho 0.3, gamma -0.5, p_outside 0.1, floor 100, cap 10 per code subject) with
+  bracket_position true: the event position in the window is uniform. Isolates run 01's position skew.
+mimic_version: "3.1"
+exp_name: m1a_r0.3_br
+run_dir: latest
+labels_dir: data/v3.1/multitask_tasks_m1a_r0.3_br
+baseline: 00_baseline

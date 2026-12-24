@@ -20,6 +20,7 @@ from strategies._anchoring_impl import (  # noqa: E402
     choose_anchor_slots,
     place_inside,
     integer_allocation,
+    multiplier_rate,
     stratified_target_selection,
     waterfill_allocation,
 )
@@ -246,3 +247,161 @@ def test_place_inside_bracket_rejects_one_sided_occurrences():
     assert place_inside(np.array([95]), pts, 0, 20, 15, 0.0, 0.5, bracket=False) is not None
     assert place_inside(np.array([95]), pts, 0, 20, 15, 0.0, 0.5, bracket=True) is None
     assert place_inside(np.array([35]), pts, 0, 20, 12, 0.0, 0.5, bracket=True) is not None  # 20 | 23 | 30
+
+
+def test_pair_and_subject_caps_hold(tmp_path):
+    *_, (ctx, anchors, groups, summary) = _setup(tmp_path, n_ctx=4000, rate=0.5, max_per_subject_code=3,
+                                                 max_anchors_per_subject=4)
+    ok = anchors.filter(pl.col("status") == "ok")
+    assert ok.height > 0
+    assert ok.group_by("anchor_code", "subject_id").len()["len"].max() <= 3
+    assert ok.group_by("subject_id").len()["len"].max() <= 4
+    # the budget follows the tighter per-code cap: at most 3 x subjects of the code
+    cap = groups.filter(pl.col("group") == "target")["cap"][0]
+    assert cap == 3 * groups.filter(pl.col("group") == "target")["n_subjects"][0]
+    assert summary["caps"]["max_pair_count"] <= 3 and summary["caps"]["max_subject_count"] <= 4
+
+
+
+def test_tight_caps_with_many_unplaced_rows_do_not_crash(tmp_path):
+    # Regression: under tight caps the redraw rounds leave rows without a subject, so the drawn shard column
+    # starts with Nones; built from an object array, polars could not infer its dtype and failed.
+    *_, (ctx, anchors, groups, summary) = _setup(tmp_path, n_ctx=6000, rate=0.9, max_per_subject_code=1,
+                                                 max_anchors_per_subject=1)
+    ok = anchors.filter(pl.col("status") == "ok")
+    assert ok.height > 0 and ok.group_by("subject_id").len()["len"].max() <= 1
+
+def test_subject_only_keeps_subjects_but_uniform_times(tmp_path):
+    *_, ref_ctx, (ctx_a, anch_a, _, _) = _setup(tmp_path / "a", n_ctx=3000, rate=0.5)
+    *_, (ctx_s, anch_s, _, summary) = _setup(tmp_path / "s", n_ctx=3000, rate=0.5, subject_only=True)
+    ok_a = anch_a.filter(pl.col("status") == "ok")
+    ok_s = anch_s.filter(pl.col("status") == "ok")
+    assert summary["subject_only"] is True
+    assert ok_a["subject_id"].to_list() == ok_s["subject_id"].to_list()  # same subjects, same rows
+    rows = ok_s["_row"].to_numpy()
+    pti_s = ctx_s["prediction_time_index"].to_numpy()[rows]
+    pti_a = ctx_a["prediction_time_index"].to_numpy()[rows]
+    assert (pti_s >= 50).all() and (pti_s != pti_a).mean() > 0.8
+
+
+def test_patient_fraction_is_nested_and_restricts_contexts():
+    from strategies import SamplerState
+    from strategies.patient_fraction import PatientFraction
+
+    counts = pl.DataFrame({"subject_id": np.arange(1, 201), "shard": ["0"] * 200,
+                           "n_prediction_times": np.full(200, 80)})
+    base = sample_patient_contexts(counts, 1000, 50, np.random.default_rng(0))
+    kept = {}
+    for f in (0.1, 0.25, 0.5):
+        st = SamplerState(cfg=None, vocab=None, dist=None, sample=None, contexts=base, counts=counts,
+                          events_dir=Path("."), artifacts_split_dir=Path("."), min_pt_index=50, seed=1, max_workers=1)
+        PatientFraction(fraction=f).select(st)
+        kept[f] = set(st.allowed_subjects.tolist())
+        assert len(kept[f]) == round(f * 200)
+        assert set(st.contexts["subject_id"].to_list()) <= kept[f]
+        assert st.contexts.height == 1000 and st.contexts.schema == base.schema
+    assert kept[0.1] <= kept[0.25] <= kept[0.5]
+
+
+def test_horizon_mix_replaces_a_share_of_slots_with_clinical_windows():
+    from types import SimpleNamespace
+
+    from strategies import SamplerState
+    from strategies.horizon_mix import HorizonMix
+
+    n, k = 20000, 5
+    rng = np.random.default_rng(0)
+    dur = np.exp(rng.uniform(0, np.log(1826), (n, k))).astype(np.float32)
+    dur[rng.random((n, k)) < 0.5] = -1.0  # event-bound ends (sentinel)
+    sample = SimpleNamespace(durations=dur.copy(), bound_events=np.full((n, k), "E", dtype=object),
+                             start_durations=np.full((n, k), 5.0, np.float32),
+                             start_events=np.full((n, k), None, dtype=object))
+    st = SamplerState(cfg=None, vocab=None, dist=None, sample=sample, contexts=pl.DataFrame(), counts=pl.DataFrame(),
+                      events_dir=Path("."), artifacts_split_dir=Path("."), min_pt_index=50, seed=1, max_workers=1)
+    HorizonMix(weight=0.3).select(st)
+    changed = (sample.start_durations == 0.0)
+    assert abs(changed.mean() - 0.3) < 0.01
+    assert set(np.unique(sample.durations[changed]).tolist()) <= {1, 2, 3, 7, 30, 90, 365, 1825}
+    assert all(e is None for e in sample.bound_events[changed])
+    assert (sample.durations[~changed] == dur[~changed]).all()
+    assert st.report["horizon_mix"]["n_slots_replaced"] == int(changed.sum())
+
+
+def test_subjects_from_reuses_the_source_runs_subjects(tmp_path):
+    *_, (ctx_a, anch_a, _, _) = _setup(tmp_path / "a", n_ctx=3000, rate=0.5)
+    # permute the subjects among the source's ok rows, so a match can only come from reading the file
+    ok = anch_a.filter(pl.col("status") == "ok")
+    perm = np.random.default_rng(0).permutation(ok.height)
+    src = pl.concat([anch_a.filter(pl.col("status") != "ok"),
+                     ok.with_columns(pl.Series("subject_id", ok["subject_id"].to_numpy()[perm]),
+                                     pl.Series("shard", ok["shard"].to_numpy()[perm]))]).sort("_row")
+    src.write_parquet(tmp_path / "src.parquet")
+    *_, (ctx_s, anch_s, _, summary) = _setup(tmp_path / "s", n_ctx=3000, rate=0.5, subject_only=True,
+                                             subjects_from=str(tmp_path / "src.parquet"))
+    rows = src.filter(pl.col("status") == "ok")["_row"].to_numpy()
+    assert (ctx_s["subject_id"].to_numpy()[rows] == src.filter(pl.col("status") == "ok")["subject_id"].to_numpy()).all()
+    assert summary["subjects_from"].endswith("src.parquet")
+    with pytest.raises(ValueError):
+        AnchorConfig.from_mapping({"rate": 0.3, "subjects_from": "x"})
+
+
+# --- multiplier mode (research plan Section 6: m x q0(c) over codes with pi_c < r) --------------------
+
+
+def test_multiplier_rate_matches_the_plan_rescaling():
+    q0 = np.array([0.02, 0.03, 0.05])  # S = 0.1
+    for m in (1.0, 2.0, 5.0, 10.0):
+        rho, S = multiplier_rate(q0, m)
+        assert S == pytest.approx(0.1)
+        # band code rate: rho * q0/S + (1 - rho) * q0 == m * q0; others scaled by (1 - mS) / (1 - S)
+        assert rho * q0 / S + (1 - rho) * q0 == pytest.approx(m * q0)
+        assert 1 - rho == pytest.approx((1 - m * S) / (1 - S))
+    with pytest.raises(ValueError, match="infeasible"):
+        multiplier_rate(q0, 10.5)
+
+
+def test_multiplier_config_validation(tmp_path):
+    q = str(tmp_path / "q0.parquet")
+    ok = {"multiplier": 5, "q0_path": q, "band_max_prevalence": 0.05}
+    assert AnchorConfig.from_mapping(ok).multiplier == 5
+    for bad in ({**ok, "q0_path": None}, {**ok, "rate": 0.3}, {**ok, "multiplier": 0.5},
+                {k: v for k, v in ok.items() if k != "band_max_prevalence"}, {**ok, "subject_only": True}):
+        with pytest.raises(ValueError):
+            AnchorConfig.from_mapping(bad)
+
+
+def _q0(tmp_path, values):
+    fp = tmp_path / "q0.parquet"
+    pl.DataFrame({"code": list(values), "q0": list(values.values())}).write_parquet(fp)
+    return str(fp)
+
+
+def test_multiplier_mode_end_to_end(tmp_path):
+    q = _q0(tmp_path, {"COMMON": 0.5, "MID": 0.2, "RARE//A": 0.05, "RARE//B": 0.03})
+    *_, (ctx, anchors, groups, summary) = _setup(
+        tmp_path, n_ctx=6000, rate=0.0, multiplier=5.0, q0_path=q, band_max_prevalence=0.6, band_min_subjects=1)
+    mm = summary["multiplier_mode"]
+    targets = groups.filter(pl.col("group") == "target")
+    assert set(targets["code"]) == {"RARE//A", "RARE//B"}  # every band code is a target, no controls
+    assert summary["n_control_codes"] == 0
+    assert mm["S"] == pytest.approx(0.08) and mm["mS"] == pytest.approx(0.4)
+    assert mm["derived_anchor_share"] == pytest.approx(4 * 0.08 / 0.92)
+    assert abs(summary["n_anchor_rows_drawn"] / 6000 - mm["derived_anchor_share"]) < 0.03
+    alloc = dict(zip(targets["code"], targets["allocated_anchors"]))
+    assert alloc["RARE//A"] / alloc["RARE//B"] == pytest.approx(5 / 3, rel=0.15)  # q ∝ q0
+    assert mm["realized_aggregate_m"] == pytest.approx(5.0, rel=0.1)
+    assert "q0" in groups.columns
+
+
+def test_multiplier_mode_rejects_infeasible_settings(tmp_path):
+    q = _q0(tmp_path, {"COMMON": 0.5, "MID": 0.2, "RARE//A": 0.05, "RARE//B": 0.03})
+    with pytest.raises(ValueError, match="infeasible"):
+        _setup(tmp_path, n_ctx=500, rate=0.0, multiplier=15.0, q0_path=q, band_max_prevalence=0.6,
+               band_min_subjects=1)
+
+
+def test_multiplier_one_is_the_reference(tmp_path):
+    q = _q0(tmp_path, {"COMMON": 0.5, "MID": 0.2, "RARE//A": 0.05, "RARE//B": 0.03})
+    *_, ref_ctx, (ctx, anchors, _, summary) = _setup(
+        tmp_path, n_ctx=500, rate=0.0, multiplier=1.0, q0_path=q, band_max_prevalence=0.6, band_min_subjects=1)
+    assert summary["n_anchor_rows_drawn"] == 0 and ctx.equals(ref_ctx)

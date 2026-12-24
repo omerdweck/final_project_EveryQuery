@@ -79,12 +79,32 @@ class AnchorConfig:
     # True: an occurrence is eligible only if eligible prediction times bracket the target t_c - L inside
     # the window, so stochastic rounding makes E[position] = U per row (uniform position, review safeguard
     # 2). False (run 01): any in-window prediction time; sparse timelines then skew the event to the start.
-    bracket_position: bool = False
+    bracket_position: bool = True  # run 01 was trained with False (set explicitly in its sampler.yaml)
+    # Optional repetition caps (None = off).  max_per_subject_code: anchored contexts per (subject, code)
+    # pair; max_anchors_per_subject: anchored contexts per subject over all target codes.  Subjects are
+    # then drawn uniformly among the feasible subjects that are still below both caps.
+    max_per_subject_code: int | None = None
+    max_anchors_per_subject: int | None = None
+    # Diagnostic (plan run A5): keep the anchored rows' subjects but give each a prediction time drawn
+    # uniformly among that subject's eligible ones, i.e. the patient population of anchoring without
+    # anchoring to the event.
+    subject_only: bool = False
+    # With subject_only: path to another run's ``_anchors.parquet`` whose anchored rows (row, code,
+    # subject) are reused as-is, so the two runs have exactly the same anchored (row, subject) pairs.
+    subjects_from: str | None = None
     num_target_codes: int = 1000
     target_seed: int = 0
     n_strata: int = 10
     max_per_subject: float = 10.0
     exclude_prefixes: tuple[str, ...] = ("TIMELINE", "MEDS_BIRTH")
+    # Multiplier mode (research plan, Section 6, Method A): ``multiplier`` m and the Reference virtual-anchor
+    # rates ``q0_path`` (parquet: code, q0; see experiments/common/reference_virtual_anchor_q0.py).  Every band
+    # code (pi_c < band_max_prevalence = r) is a target; codes are drawn with q ∝ q0(c) and the anchored share is
+    # derived, rate = (m - 1) S / (1 - S) with S = sum of q0 over the band, so each rare code's designated-anchor
+    # rate becomes m * q0(c) and every other anchor (incl. null) is scaled by (1 - mS) / (1 - S).  mS > 1 is
+    # infeasible and raises.  ``rate`` and ``gamma`` are then unused.
+    multiplier: float | None = None
+    q0_path: str | None = None
     extra: dict = field(default_factory=dict)
 
     @classmethod
@@ -115,6 +135,23 @@ class AnchorConfig:
             raise ValueError("anchoring.band_max_prevalence must be in (0, 1]")
         if self.max_inside_rounds < 0:
             raise ValueError("anchoring.max_inside_rounds must be >= 0")
+        for k in ("max_per_subject_code", "max_anchors_per_subject"):
+            v = getattr(self, k)
+            if v is not None and v < 1:
+                raise ValueError(f"anchoring.{k} must be >= 1 or null")
+        if self.subjects_from is not None and not self.subject_only:
+            raise ValueError("anchoring.subjects_from requires subject_only: true")
+        if self.multiplier is not None:
+            if self.multiplier < 1:
+                raise ValueError(f"anchoring.multiplier must be >= 1, got {self.multiplier}")
+            if not self.q0_path:
+                raise ValueError("anchoring.multiplier requires q0_path (Reference virtual-anchor rates)")
+            if self.rate:
+                raise ValueError("anchoring.multiplier derives the anchored share: leave rate unset")
+            if self.band_max_prevalence is None:
+                raise ValueError("anchoring.multiplier requires band_max_prevalence (the rarity threshold r)")
+            if self.subject_only:
+                raise ValueError("anchoring.multiplier cannot be combined with subject_only")
 
     def as_dict(self) -> dict:
         d = asdict(self)
@@ -166,6 +203,30 @@ def stratified_target_selection(
         if ks:
             is_target[rng.choice(members, size=ks, replace=False)] = True
     return is_target, stratum
+
+
+def multiplier_rate(q0_band: np.ndarray, m: float) -> tuple[float, float]:
+    """Anchored share that turns each band code's designated-anchor rate into ``m * q0(c)``.
+
+    Mixing a share ``rho`` of contexts anchored to band code ``c`` (drawn with ``q0(c) / S``) with ``1 - rho``
+    Reference contexts gives band code ``c`` the rate ``q0(c) (rho / S + 1 - rho)``; setting this to
+    ``m q0(c)`` gives ``rho = (m - 1) S / (1 - S)``, and every other anchor keeps ``(1 - rho) q0 =
+    (1 - mS) / (1 - S) q0``.  Returns ``(rho, S)``; raises if ``m S > 1`` (infeasible).
+
+    Examples:
+        >>> rho, S = multiplier_rate(np.array([0.05, 0.05]), 5.0)
+        >>> round(rho, 4), round(S, 2)
+        (0.4444, 0.1)
+        >>> multiplier_rate(np.array([0.1]), 1.0)[0]
+        0.0
+    """
+    S = float(np.sum(q0_band))
+    if not 0.0 < S < 1.0:
+        raise ValueError(f"band q0 mass S must be in (0, 1), got {S}")
+    if m * S > 1.0 + 1e-12:
+        raise ValueError(f"infeasible anchoring: m * S = {m} * {S:.4f} = {m * S:.3f} > 1 "
+                         f"(the largest feasible multiplier for this threshold is {1 / S:.2f})")
+    return (m - 1.0) * S / (1.0 - S), S
 
 
 def waterfill_allocation(weights: np.ndarray, caps: np.ndarray, total: float) -> np.ndarray:
@@ -500,25 +561,38 @@ def apply_anchoring(
     band = totals.filter(
         (pl.col("n_subjects") >= acfg.band_min_subjects) & (pl.col("n_subjects") < band_max)
     ).sort("code")
+    mult = acfg.multiplier is not None
     is_target, stratum = stratified_target_selection(
-        band["code"].to_list(), band["n_subjects"].to_numpy(), acfg.num_target_codes, acfg.n_strata,
-        acfg.target_seed,
+        band["code"].to_list(), band["n_subjects"].to_numpy(),
+        band.height if mult else acfg.num_target_codes, acfg.n_strata, acfg.target_seed,
     )
     band = band.with_columns(
         pl.Series("stratum", stratum, dtype=pl.Int32),
         pl.Series("group", np.where(is_target, "target", "control")),
     )
     targets = band.filter(pl.col("group") == "target")
-    if targets.height < acfg.num_target_codes:
+    if not mult and targets.height < acfg.num_target_codes:
         logger.warning("Band holds only %d codes; all are targets and there are no controls.", targets.height)
 
-    # Budget: Bernoulli(rate) rows, split over targets by q ∝ pi^gamma with per-code caps.
-    is_anchor = rng.random(n) < acfg.rate
+    if mult:  # q ∝ q0(c) over every band code; anchored share derived from m and S
+        q0 = pl.read_parquet(acfg.q0_path).select("code", pl.col("q0").cast(pl.Float64))
+        targets = targets.join(q0, on="code", how="left").with_columns(pl.col("q0").fill_null(0.0)).sort("code")
+        rate, S = multiplier_rate(targets["q0"].to_numpy(), float(acfg.multiplier))
+        w = targets["q0"].to_numpy()
+        logger.info("Multiplier mode: m=%.2f, r=%.3f, %d band codes, S=%.4f, mS=%.3f -> anchored share %.4f.",
+                    acfg.multiplier, acfg.band_max_prevalence, targets.height, S, acfg.multiplier * S, rate)
+    else:
+        rate, S = acfg.rate, None
+        w = np.power(targets["pi"].to_numpy(), acfg.gamma)
+
+    # Budget: Bernoulli(rate) rows, split over targets by q (∝ pi^gamma, or ∝ q0) with per-code caps.
+    is_anchor = rng.random(n) < rate
     anchor_rows = np.flatnonzero(is_anchor)
     rng.shuffle(anchor_rows)
     n_anchor_rows = int(anchor_rows.size)
-    w = np.power(targets["pi"].to_numpy(), acfg.gamma)
-    caps = acfg.max_per_subject * targets["n_subjects"].to_numpy().astype(float)
+    per_subj = acfg.max_per_subject if acfg.max_per_subject_code is None else min(acfg.max_per_subject,
+                                                                                  acfg.max_per_subject_code)
+    caps = per_subj * targets["n_subjects"].to_numpy().astype(float)
     expected = waterfill_allocation(w, caps, n_anchor_rows)
     m = integer_allocation(expected, rng)
     targets = targets.with_columns(
@@ -529,7 +603,7 @@ def apply_anchoring(
     )
     n_placed = int(m.sum())
     logger.info("Anchoring budget: %s anchored rows (rate %.2f), %s placed over %d targets, %s unplaced "
-                "(caps); %d codes at cap.", f"{n_anchor_rows:,}", acfg.rate, f"{n_placed:,}", targets.height,
+                "(caps); %d codes at cap.", f"{n_anchor_rows:,}", rate, f"{n_placed:,}", targets.height,
                 f"{n_anchor_rows - n_placed:,}", int((expected >= caps - 1e-6).sum()))
 
     # Rows: which anchored row gets which target code, and its anchor window / position.
@@ -561,14 +635,69 @@ def apply_anchoring(
     slack = (
         pl.concat(_map(subject_slack_shard, jobs, max_workers), how="vertical")
         .join(targets.select("code").with_row_index("_cid"), on="code", how="inner")
-        .sort("_cid", "slack_us")
+        .sort("_cid", "slack_us", SID)  # SID breaks ties: group_by order is not deterministic
     )
     cid_all = slack["_cid"].to_numpy()
     sl_all, sid_all, sh_all = slack["slack_us"].to_numpy(), slack[SID].to_numpy(), slack["shard"].to_numpy()
     sbounds = np.searchsorted(cid_all, np.arange(targets.height + 1))
+    use_caps = acfg.max_per_subject_code is not None or acfg.max_anchors_per_subject is not None
+    cap_pair = acfg.max_per_subject_code or np.iinfo(np.int64).max
+    cap_subj = acfg.max_anchors_per_subject or np.iinfo(np.int64).max
+    pair_cnt = np.zeros(len(sid_all), np.int64)  # slack rows are unique (code, subject) pairs
+    uniq_sid, sidx_all = np.unique(sid_all, return_inverse=True)
+    subj_cnt = np.zeros(len(uniq_sid), np.int64)
+    pair_key = {(int(c), int(s_)): k for k, (c, s_) in enumerate(zip(cid_all, sid_all))} if use_caps else {}
+
+    def release(cids: np.ndarray, sids: np.ndarray) -> None:
+        """Give back the cap slots of rows whose subject is about to be redrawn."""
+        if not use_caps:
+            return
+        for c, s_ in zip(cids, sids):
+            k = pair_key.get((int(c), int(s_)))
+            if k is not None:
+                pair_cnt[k] -= 1
+                subj_cnt[sidx_all[k]] -= 1
+
+    def draw_subjects_capped(cids: np.ndarray, lb: np.ndarray):
+        """Like draw_subjects, but only subjects below both caps; most constrained rows (longest
+        lookback) first, rejection sampling with an exhaustive fallback."""
+        m_ = len(cids)
+        sid_ = np.full(m_, -1, np.int64)
+        shard_ = np.full(m_, None, dtype=object)
+        nf_ = np.zeros(m_, np.int64)
+        u_ = rng.random((m_, 8))
+        order_ = np.lexsort((-lb, cids))
+        for r in order_:
+            c = int(cids[r])
+            lo, hi = sbounds[c], sbounds[c + 1]
+            a = lo + int(np.searchsorted(sl_all[lo:hi], lb[r], side="left"))
+            n_ = hi - a
+            nf_[r] = n_
+            if n_ <= 0:
+                continue
+            k = -1
+            for t in range(8):
+                kk = a + min(int(u_[r, t] * n_), n_ - 1)
+                if pair_cnt[kk] < cap_pair and subj_cnt[sidx_all[kk]] < cap_subj:
+                    k = kk
+                    break
+            if k < 0:
+                okk = np.flatnonzero((pair_cnt[a:hi] < cap_pair) & (subj_cnt[sidx_all[a:hi]] < cap_subj))
+                if not okk.size:
+                    continue
+                k = a + int(okk[int(rng.integers(okk.size))])
+            pair_cnt[k] += 1
+            subj_cnt[sidx_all[k]] += 1
+            sid_[r] = sid_all[k]
+            shard_[r] = sh_all[k]
+        # A list, not an object array: polars infers an object array's dtype from its leading values and
+        # fails when they are all None (unplaced rows, common under tight caps).
+        return sid_, shard_.tolist(), nf_
 
     def draw_subjects(cids: np.ndarray, lb: np.ndarray):
         """Per row: a subject uniform among those whose latest occurrence of the code can host ``lb``."""
+        if use_caps:
+            return draw_subjects_capped(cids, lb)
         m_ = len(cids)
         sid_ = np.full(m_, -1, np.int64)
         shard_ = np.full(m_, None, dtype=object)
@@ -588,7 +717,7 @@ def apply_anchoring(
             sid_[rr[good]] = sid_all[k[good]]
             shard_[rr[good]] = sh_all[k[good]]
             nf_[rr] = nf
-        return sid_, shard_, nf_
+        return sid_, shard_.tolist(), nf_
 
     sid, shard_of, n_feasible = draw_subjects(code_id, lookback)
     schema = {"_row": pl.Int64, "_cid": pl.Int64, "anchor_code": pl.Utf8, SID: pl.Int64, "shard": pl.Utf8,
@@ -659,12 +788,27 @@ def apply_anchoring(
         if not retry.height:
             break
         n_redraws += retry.height
+        release(retry["_cid"].to_numpy(), retry[SID].to_numpy())
         nsid, nshard, nnf = draw_subjects(retry["_cid"].to_numpy(), retry["lookback_us"].to_numpy())
         retry = retry.with_columns(pl.Series(SID, nsid, dtype=pl.Int64), pl.Series("shard", nshard, dtype=pl.Utf8),
                                    pl.Series("n_feasible_subjects", nnf, dtype=pl.Int64))
         done.append(no_subject_rows(retry.filter(pl.col(SID) < 0)))
         pending = retry.filter(pl.col(SID) >= 0)
     anchors = pl.concat(done, how="diagonal_relaxed").sort("_row").drop("_cid")
+    if acfg.subjects_from is not None:  # reuse another run's anchored rows (same targets and budget)
+        src = pl.read_parquet(acfg.subjects_from)
+        mine = anchors.select("_row", "anchor_code").sort("_row")
+        if src.height != anchors.height or not src.select("_row", "anchor_code").sort("_row").equals(mine):
+            raise ValueError(f"subjects_from {acfg.subjects_from}: its rows / codes differ from this run's; "
+                             "it must come from the same contexts, targets and budget")
+        anchors = src.select([c for c in anchors.columns if c in src.columns]).cast(
+            {c: t for c, t in anchors.schema.items() if c in src.columns}).sort("_row")
+    if acfg.subject_only:  # same subjects, prediction time uniform among the subject's eligible ones
+        ok_ = anchors.filter(pl.col("status") == "ok").join(counts.select(SID, "n_prediction_times"), on=SID, how="left")
+        new_pti = rng.integers(min_pt_index, ok_["n_prediction_times"].to_numpy().astype(np.int64))
+        ok_ = ok_.with_columns(pl.Series(PT_INDEX, new_pti, dtype=anchors.schema[PT_INDEX]),
+                               pl.lit("subject_only").alias("placement")).drop("n_prediction_times")
+        anchors = pl.concat([anchors.filter(pl.col("status") != "ok"), ok_], how="diagonal_relaxed").sort("_row")
     ok = anchors.filter(pl.col("status") == "ok")
 
     # Overwrite the anchored rows; every other row keeps its reference context.
@@ -688,9 +832,8 @@ def apply_anchoring(
             .select(contexts.columns)
         )
 
-    code_groups = band.join(
-        targets.select("code", "q_weight", "expected_anchors", "allocated_anchors", "cap"), on="code", how="left"
-    )
+    tcols = ["code", "q_weight", "expected_anchors", "allocated_anchors", "cap"] + (["q0"] if mult else [])
+    code_groups = band.join(targets.select(tcols), on="code", how="left")
     if ok.height:
         realized = ok.group_by("anchor_code").agg(
             pl.len().alias("realized_anchors"), pl.col(SID).n_unique().alias("anchored_subjects")
@@ -699,7 +842,37 @@ def apply_anchoring(
     summary = _summarize(acfg, n, n_eligible_subjects, totals, band, targets, n_anchor_rows, n_placed, anchors,
                          ok, time.perf_counter() - t_start)
     summary["band_max_subjects_effective"] = float(band_max)
+    if mult:
+        # Realized designated-anchor rate of band code c: its placed anchors plus the Reference rows that keep a
+        # virtual anchor on c, (ok_c + (n - n_ok) q0_c) / n; the realized multiplier divides that by q0_c.
+        n_ok = int(ok.height)
+        q0v = code_groups["q0"].fill_null(0.0).to_numpy()
+        okc = (code_groups["realized_anchors"].fill_null(0).to_numpy().astype(float)
+               if "realized_anchors" in code_groups.columns else np.zeros(code_groups.height))
+        rate_c = (okc + (n - n_ok) * q0v) / n
+        pos = q0v > 0
+        m_c = rate_c[pos] / q0v[pos]
+        summary["multiplier_mode"] = {
+            "m": float(acfg.multiplier), "r": float(acfg.band_max_prevalence), "S": float(S),
+            "mS": float(acfg.multiplier * S), "derived_anchor_share": float(rate),
+            "realized_anchor_share": n_ok / n,
+            "realized_aggregate_m": float(rate_c[pos].sum() / q0v[pos].sum()) if pos.any() else None,
+            "realized_m_per_code": ({"p10": float(np.quantile(m_c, 0.1)), "median": float(np.median(m_c)),
+                                     "p90": float(np.quantile(m_c, 0.9))} if m_c.size else None),
+            "share_codes_below_0.9m": float((m_c < 0.9 * acfg.multiplier).mean()) if m_c.size else None,
+            "n_band_codes_with_q0": int(pos.sum()),
+        }
     summary["n_inside_subject_redraws"] = int(n_redraws)
+    if use_caps:
+        pc = pair_cnt[pair_cnt > 0]
+        summary["caps"] = {"max_per_subject_code": acfg.max_per_subject_code,
+                           "max_anchors_per_subject": acfg.max_anchors_per_subject,
+                           "pairs_at_cap": int((pair_cnt >= cap_pair).sum()),
+                           "subjects_at_cap": int((subj_cnt >= cap_subj).sum()),
+                           "max_pair_count": int(pc.max()) if pc.size else 0,
+                           "max_subject_count": int(subj_cnt.max()) if subj_cnt.size else 0}
+    summary["subject_only"] = bool(acfg.subject_only)
+    summary["subjects_from"] = acfg.subjects_from
     if ok.height:
         strict_rows = ok.filter((pl.col("anchor_slot") >= 0) & ~pl.col("anchor_outside_intended"))
         if strict_rows.height:

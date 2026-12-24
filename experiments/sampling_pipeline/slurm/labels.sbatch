@@ -12,6 +12,7 @@
 # training labels from <exp_dir>/sampler.yaml -> integrity check (+repair) -> realized distribution ->
 # prior correction vs the baseline -> the shared evaluation panel (built once).
 set -euo pipefail
+source /home/omerdw/final_project/slurm/memwatch.sh && memwatch_start   # real memory use, for --mem (slurm/memwatch.sh)
 umask 077
 EXP=$(realpath "${1:?usage: labels.sbatch <exp_dir>}")
 export MIMIC_VERSION=${MIMIC_VERSION:-3.1}

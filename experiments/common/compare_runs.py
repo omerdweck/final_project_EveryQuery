@@ -71,6 +71,7 @@ def main() -> None:
         return "–" if x is None else f"{x:.{nd}f}"
 
     md = ["# Comparison of experiments", "",
+          "> **הערה:** ריצות 01–09 הן ריצות בדיקה מלפני התוכנית המקורית (2–8.12.2026), ואינן חלק מהגריד של 27 הקונפיגורציות.", "",
           "| run | kind | best tuning loss | Table 7 AUROC | Δ vs baseline | panel AUROC 100–500 | 500–2k | 2k–10k | ≥10k | target−control ΔAUROC (95% CI) |",
           "|---|---|---|---|---|---|---|---|---|---|"]
     for r in df.iter_rows(named=True):

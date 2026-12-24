@@ -1,0 +1,133 @@
+{
+  "anchoring": {
+    "allocated_anchors_per_target": {
+      "max": 1080,
+      "median": 418.5,
+      "min": 299
+    },
+    "anchors_per_subject": {
+      "max": 444,
+      "mean": 8.677759415499695,
+      "n_subjects": 57485,
+      "p99": 79.0
+    },
+    "anchors_per_subject_code": {
+      "max": 46,
+      "mean": 2.073053762815265,
+      "p99": 13.0
+    },
+    "band_max_subjects_effective": 1421.71,
+    "config": {
+      "band_max_prevalence": 0.01,
+      "band_max_subjects": 2000,
+      "band_min_subjects": 100,
+      "bracket_position": true,
+      "exclude_prefixes": [
+        "TIMELINE",
+        "MEDS_BIRTH"
+      ],
+      "extra": {},
+      "gamma": -0.5,
+      "max_anchors_per_subject": null,
+      "max_inside_rounds": 5,
+      "max_per_subject": 10,
+      "max_per_subject_code": null,
+      "n_strata": 10,
+      "num_target_codes": 1000,
+      "p_outside": 0.1,
+      "rate": 0.1,
+      "subject_only": false,
+      "target_seed": 0
+    },
+    "drawn_U_mean_inside_rows": 0.5000662687081788,
+    "feasible_subjects_per_anchor": {
+      "median": 255.0,
+      "p10": 76.0
+    },
+    "frac_inside_anchor_window": 0.8873147975206432,
+    "frac_inside_rows_bracketed": 0.8888307681182128,
+    "frac_inside_rows_unconstrained_fallback": 0.017037688775325723,
+    "frac_inside_when_intended_inside": 0.9848425315479276,
+    "frac_inside_when_intended_outside": 0.0,
+    "frac_outside_intended": 0.09902875932256397,
+    "frac_virtual_window": 0.07697643136791081,
+    "lookback_days_quantiles": {
+      "0.1": 1.375,
+      "0.25": 6.777777777777778,
+      "0.5": 42.45972222222222,
+      "0.75": 173.66666666666666,
+      "0.9": 523.8520833333333
+    },
+    "mean_abs_position_minus_U": 0.07085626018165644,
+    "n_anchor_rows_drawn": 499254,
+    "n_anchored_ok": 498841,
+    "n_anchors_placed": 499254,
+    "n_anchors_unplaced_caps": 0,
+    "n_band_codes": 5403,
+    "n_codes_with_eligible_occurrences": 13842,
+    "n_contexts": 5000000,
+    "n_control_codes": 4403,
+    "n_eligible_subjects": 142171,
+    "n_fallback_to_reference": 413,
+    "n_inside_subject_redraws": 518606,
+    "n_target_codes": 1000,
+    "n_targets_at_cap": 10,
+    "pred_times_per_subject": {
+      "anchored_rows_mean": 3035.6607616454944,
+      "anchored_rows_median": 1801.0,
+      "eligible_subjects_mean": 521.5792109501938,
+      "eligible_subjects_median": 219.0
+    },
+    "realized_anchor_rate": 0.0997682,
+    "realized_position_deciles": [
+      54562,
+      40568,
+      38418,
+      37595,
+      37411,
+      37611,
+      38150,
+      38982,
+      40347,
+      44913
+    ],
+    "realized_position_mean": 0.48907449366149963,
+    "seconds": 230.6,
+    "slot_histogram": {
+      "-1": 38399,
+      "0": 92185,
+      "1": 91831,
+      "2": 92336,
+      "3": 91971,
+      "4": 92119
+    },
+    "subject_only": false
+  },
+  "contexts_per_subject": {
+    "max": 475,
+    "mean": 35.16891630501298,
+    "p99": 84.0
+  },
+  "distinct_subjects": 142171,
+  "n_contexts": 5000000,
+  "strategies": [
+    {
+      "band_max_prevalence": 0.01,
+      "band_min_subjects": 100,
+      "bracket_position": true,
+      "exclude_prefixes": [
+        "TIMELINE",
+        "MEDS_BIRTH"
+      ],
+      "gamma": -0.5,
+      "max_inside_rounds": 5,
+      "max_per_subject": 10,
+      "n_strata": 10,
+      "name": "anchoring",
+      "num_target_codes": 1000,
+      "p_outside": 0.1,
+      "rate": 0.1,
+      "target_seed": 0
+    }
+  ]
+}

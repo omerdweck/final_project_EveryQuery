@@ -1,0 +1,8 @@
+# Data amount: Arm 0 on 10% of training patients (plan run D1)
+num_training_examples: 5000000
+seed: 1
+strategies:
+  - name: patient_fraction
+    fraction: 0.1
+    subset_seed: 0
+plugins: []

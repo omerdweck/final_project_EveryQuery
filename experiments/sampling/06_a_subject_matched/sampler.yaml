@@ -1,0 +1,21 @@
+# Diagnostic: the patients of 02_a_r0.3 without anchoring (plan run A5)
+num_training_examples: 5000000
+seed: 1
+strategies:
+  - name: anchoring
+    gamma: -0.5
+    p_outside: 0.1
+    band_min_subjects: 100
+    band_max_prevalence: 0.01
+    num_target_codes: 1000
+    target_seed: 0
+    n_strata: 10
+    max_per_subject: 10
+    max_inside_rounds: 5
+    bracket_position: true
+    rate: 0.3
+    subject_only: true
+    # exactly the anchored (row, subject) pairs of 02 (its draw is not reproducible: slack ties, fixed later)
+    subjects_from: /home/omerdw/final_project/data/v3.1/multitask_tasks_m1a_r0.3_br_artifacts/train/_anchors.parquet
+    exclude_prefixes: [TIMELINE, MEDS_BIRTH]
+plugins: []

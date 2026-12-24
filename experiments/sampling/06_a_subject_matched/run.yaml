@@ -1,0 +1,12 @@
+id: 06_a_subject_matched
+kind: sampling
+title: "Diagnostic: the patients of 02_a_r0.3 without anchoring (plan run A5)"
+description: |
+  Same configuration and seed as 02_a_r0.3, so the same subjects are drawn, but each anchored row gets a
+  prediction time uniform among that subject's eligible ones (subject_only). Patient population of
+  anchoring without anchoring to the event.
+mimic_version: "3.1"
+exp_name: m1a_r0.3_br_subjonly
+run_dir: latest
+labels_dir: data/v3.1/multitask_tasks_m1a_r0.3_br_subjonly
+baseline: 00_baseline

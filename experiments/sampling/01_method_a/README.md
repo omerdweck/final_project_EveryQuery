@@ -1,5 +1,7 @@
 # 01 · Method A (Arm 1): rare-event-anchored window sampling
 
+> **ריצת בדיקה, לפני התוכנית המקורית.** הריצה הזו (2–8.12.2026) קדמה לתוכנית המחקר שהוגשה ואינה חלק מהגריד של 27 הקונפיגורציות. היא נשמרת כאן כי ניתוחים מאוחרים יותר נשענים עליה.
+
 First configuration of Method A from the literature review (reference windows, no horizon matching yet):
 ρ = 0.3, γ = −0.5, p_outside = 0.1, 1,000 random target codes from the rare band
 (≥ 100 eligible train subjects, prevalence < 1%); the other band codes are the control group.
